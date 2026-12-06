@@ -118,11 +118,30 @@ const rules: Rule[] = [
       within(dependency, 'core/', 'agents/profile.ts', 'conversation/', 'mcp/'),
   },
   {
+    layer: 'config.ts',
+    mayImport: 'core/, adapters/, Node y librerías externas; ni mcp/, ni agents/, ni voice-app.ts: no sabe quién la usa',
+    covers: (file) => file === 'config.ts',
+    allows: (dependency) => isNode(dependency) || isPackage(dependency) || within(dependency, 'core/', 'adapters/'),
+  },
+  {
     layer: 'voice-app.ts',
     mayImport: 'core/, adapters/ y config.ts; ni mcp/, ni agents/: no sabe qué interfaz ni qué host la usa',
     covers: (file) => file === 'voice-app.ts',
     allows: (dependency) =>
       isNode(dependency) || isPackage(dependency) || within(dependency, 'core/', 'adapters/', 'config.ts'),
+  },
+  {
+    layer: 'testing/',
+    mayImport: 'core/ y vitest; ni adapters/, ni mcp/, ni agents/: son contratos que cumple cualquier adaptador',
+    covers: (file) => file.startsWith('testing/'),
+    allows: (dependency) =>
+      isNode(dependency) || isPackage(dependency) || within(dependency, 'core/', 'testing/'),
+  },
+  {
+    layer: 'index.ts',
+    mayImport: 'todo salvo main.ts, que arranca el servidor al importarse',
+    covers: (file) => file === 'index.ts',
+    allows: (dependency) => !within(dependency, 'main.ts'),
   },
   {
     layer: 'main.ts',
@@ -131,12 +150,6 @@ const rules: Rule[] = [
     allows: () => true,
   },
 ];
-
-/**
- * Archivos que la tabla todavía no recoge, y lo dice: la configuración, la API pública del paquete y los contratos
- * que reutilizan los tests de adaptadores. Cualquier otro archivo nuevo de src/ necesita su fila.
- */
-const OUTSIDE_THE_TABLE = ['config.ts', 'index.ts', 'testing/'];
 
 const IMPORT = [
   /\b(?:import|export)\s[^;'"`]*?\bfrom\s*['"]([^'"]+)['"]/g, // import … from 'x', export … from 'x'
@@ -192,7 +205,6 @@ describe('Regla de dependencias (docs/ARCHITECTURE.md)', () => {
 
   it('cada archivo de src/ pertenece a una sola fila de la tabla', () => {
     const misplaced = files
-      .filter((file) => !OUTSIDE_THE_TABLE.some((place) => (place.endsWith('/') ? file.startsWith(place) : file === place)))
       .map((file) => ({ file, rows: rules.filter((rule) => rule.covers(file)).map((rule) => rule.layer) }))
       .filter(({ rows }) => rows.length !== 1)
       .map(({ file, rows }) =>

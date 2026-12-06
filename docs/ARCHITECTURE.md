@@ -44,12 +44,15 @@ Claudoice sigue **puertos y adaptadores** (arquitectura hexagonal). El objetivo:
 | `agents/claude-code/*-main.ts` | lo anterior y los adaptadores de canal y reserva (son las entradas de los hooks) | proveedores de audio |
 | `agents/opencode/` | perfil, núcleo, contrato de resultados (`mcp/results.ts`), SDK de MCP | `adapters/` |
 | `mcp/` | `core/`, perfil, flujo compartido, SDK de MCP, zod | `adapters/`, hooks concretos |
+| `config.ts` | `core/`, `adapters/`, Node, librerías externas | `mcp/`, `agents/`, `voice-app.ts`: lee la configuración sin saber quién la usa |
 | `voice-app.ts` | `core/`, `adapters/`, `config.ts` | `mcp/`, `agents/`: no sabe qué interfaz ni qué host la usa |
+| `testing/` | `core/` y vitest | `adapters/`, `mcp/`, `agents/`: son los contratos que cumple cualquier adaptador, sin conocer ninguno |
+| `index.ts` | todo salvo `main.ts` | `main.ts`: arranca el servidor al importarse |
 | `main.ts` | todo | — |
 
 Consecuencia: el núcleo se prueba con fakes en memoria y cualquier proveedor nuevo hereda el VAD, la política de transcripción, la gestión de errores y la cancelación.
 
-`test/architecture.test.ts` comprueba esta tabla en cada `npm test`: las capas de `src/` funcionan como lista blanca, y Node y las librerías externas solo se prohíben donde la fila lo dice. Cada archivo de `src/` tiene que pertenecer a una sola fila; `config.ts`, `index.ts` y `testing/` todavía no tienen la suya. Si una capa necesita importar algo nuevo, cambian a la vez la tabla y el test.
+`test/architecture.test.ts` comprueba esta tabla en cada `npm test`: las capas de `src/` funcionan como lista blanca, y Node y las librerías externas solo se prohíben donde la fila lo dice. Cada archivo de `src/` tiene que pertenecer a una sola fila: una carpeta nueva necesita la suya. Si una capa necesita importar algo nuevo, cambian a la vez la tabla y el test.
 
 ## Frontera con el agente
 
