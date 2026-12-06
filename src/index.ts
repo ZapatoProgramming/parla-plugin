@@ -299,3 +299,11 @@ export {
   type VoiceMcpServerOptions,
   type VoiceServerOptions,
 } from './mcp/server.js';
+export {
+  endedResultSchema,
+  inputModeResultSchema,
+  listenResultSchema,
+  selectMicrophoneResultSchema,
+  spokenResultSchema,
+  startResultSchema,
+} from './mcp/results.js';

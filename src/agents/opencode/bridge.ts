@@ -1,32 +1,17 @@
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { z } from 'zod';
+import type { z } from 'zod';
 import type { NativeVoice } from '../../core/native-conversation.js';
 import type { StartResult } from '../../core/voice-session.js';
-
-const owner = z.object({ label: z.string(), activeForMinutes: z.number() });
-const paused = z.object({ status: z.literal('paused'), by: owner.optional() });
-const spoken = z.union([z.object({ status: z.literal('ok') }), paused]);
-const microphoneChoice = z.object({
-  available: z.array(z.string()),
-  last: z.string().optional(),
-  lost: z.string().optional(),
-});
-const listenResult = z.union([
-  z.object({ status: z.enum(['ok', 'exit']), text: z.string() }),
-  z.object({ status: z.enum(['no_speech', 'input_paused']) }),
-  microphoneChoice.extend({ status: z.literal('choose_microphone') }),
-  paused,
-]);
-const startResult = z.union([
-  z.object({ status: z.literal('started'), tookOverFrom: owner.optional(), chooseMicrophone: microphoneChoice.optional() }),
-  z.object({ status: z.literal('busy'), owner }),
-]);
-const selectMicrophoneResult = z.union([
-  z.object({ status: z.literal('ok'), microphone: z.string() }),
-  z.object({ status: z.literal('not_found'), available: z.array(z.string()) }),
-]);
+import {
+  endedResultSchema,
+  inputModeResultSchema,
+  listenResultSchema,
+  selectMicrophoneResultSchema,
+  spokenResultSchema,
+  startResultSchema,
+} from '../../mcp/results.js';
 
 export interface OpenCodeVoiceBridge extends NativeVoice {
   start(takeover?: boolean): Promise<StartResult>;
@@ -68,14 +53,14 @@ export async function connectVoiceBridge(directory: string, nodeBinary = 'node',
   }
 
   return {
-    start: (takeover = false) => call('start_voice', { takeover }, startResult),
+    start: (takeover = false) => call('start_voice', { takeover }, startResultSchema),
     async setInputMode(mode) {
-      await call('set_input_mode', { mode }, z.object({ status: z.literal('ok') }));
+      await call('set_input_mode', { mode }, inputModeResultSchema);
     },
-    listen: ({ signal, maxSeconds } = {}) => call('listen', maxSeconds ? { maxSeconds } : {}, listenResult, signal),
-    speak: ({ text, listenAfter, wait, signal }) => call('speak', { text, listenAfter, ...(wait ? { wait } : {}) }, spoken, signal),
-    selectMicrophone: (name) => call('set_microphone', { name }, selectMicrophoneResult),
-    async end() { await call('end_voice', {}, z.object({ status: z.literal('ended') })); },
+    listen: ({ signal, maxSeconds } = {}) => call('listen', maxSeconds ? { maxSeconds } : {}, listenResultSchema, signal),
+    speak: ({ text, listenAfter, wait, signal }) => call('speak', { text, listenAfter, ...(wait ? { wait } : {}) }, spokenResultSchema, signal),
+    selectMicrophone: (name) => call('set_microphone', { name }, selectMicrophoneResultSchema),
+    async end() { await call('end_voice', {}, endedResultSchema); },
     close: () => client.close(),
   };
 }
