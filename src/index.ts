@@ -288,6 +288,9 @@ export {
 export { resolveAgentContext, type AgentContext } from './agents/context.js';
 export { createConversationPrompt, createServerInstructions, VOICE_TOOL_NAMES } from './conversation/prompt.js';
 
+// Voz montada con los proveedores incluidos, para cualquier interfaz
+export { createVoiceApp, type VoiceApp, type VoiceAppOptions } from './voice-app.js';
+
 // Servidor MCP
 export {
   SERVER_INSTRUCTIONS,
