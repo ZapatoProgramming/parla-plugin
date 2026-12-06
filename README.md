@@ -49,7 +49,7 @@ Los audios de referencia no se suben nunca a git: `.gitignore` los excluye y el 
 En Claude Code:
 
 ```
-/plugin marketplace add ZapatoProgramming/claudoice
+/plugin marketplace add ZapatoProgramming/parla-plugin
 /plugin install parla-plugin@parla-plugin
 ```
 
@@ -74,7 +74,7 @@ Desde el código, `.env`, `.venv` y `src/voices_references/` van en la raíz del
 ### Claude Code: cargar el plugin desde esta carpeta
 
 ```sh
-claude --plugin-dir /ruta/a/Claudoice/plugins/claude-code
+claude --plugin-dir /ruta/a/Parla-Plugin/plugins/claude-code
 ```
 
 `npm run build` regenera `plugins/claude-code/server/`: el servidor MCP y los hooks empaquetados con sus dependencias, más los scripts de Python. Commitea ese resultado para que la instalación desde GitHub lo reciba. Con `--plugin-dir`, la configuración no se lee de la raíz del repo sino de `~/.claude/plugins/data/parla-plugin-inline/`.
@@ -108,10 +108,10 @@ Después de completar la instalación y compilar Parla-Plugin, registra el servi
 ```sh
 opencode mcp add parla-plugin \
   --env PARLA_AGENT=opencode \
-  -- node /ruta/a/Claudoice/dist/main.js
+  -- node /ruta/a/Parla-Plugin/dist/main.js
 ```
 
-Sustituye `/ruta/a/Claudoice` por la carpeta de esta instalación. Si `node` no está en el `PATH` de OpenCode, usa también la ruta absoluta de su ejecutable. El comando guarda la entrada en la configuración del proyecto; comprueba la conexión con `opencode mcp list`.
+Sustituye `/ruta/a/Parla-Plugin` por la carpeta de esta instalación. Si `node` no está en el `PATH` de OpenCode, usa también la ruta absoluta de su ejecutable. El comando guarda la entrada en la configuración del proyecto; comprueba la conexión con `opencode mcp list`.
 
 Configura STT/TTS en el `.env` de esa carpeta, o mediante las variables de entorno del servidor. El `.env` no se busca en el proyecto desde el que abres OpenCode. Las variables ya definidas tienen prioridad.
 
@@ -128,10 +128,10 @@ El plugin nativo integra la voz con el editor de OpenCode: cada conversación ti
 Después de `npm run build`, instala el plugin local desde el proyecto donde vas a usarlo:
 
 ```sh
-opencode plugin /ruta/a/Claudoice
+opencode plugin /ruta/a/Parla-Plugin
 ```
 
-OpenCode detecta la exportación `./tui` del paquete y guarda el plugin en `.opencode/tui.json`. Sustituye `/ruta/a/Claudoice` por la carpeta de esta instalación. Si OpenCode no encuentra Node en su propio `PATH`, añade `nodeBinary` a la entrada generada. Reinicia OpenCode después de instalar o recompilar. En el chat, `/claudoice` o `/parla-plugin:converse` activa y desactiva el modo; `/claudoice-stop` lo termina explícitamente. El servidor MCP del apartado anterior sigue disponible para hosts que no admitan plugins TUI.
+OpenCode detecta la exportación `./tui` del paquete y guarda el plugin en `.opencode/tui.json`. Sustituye `/ruta/a/Parla-Plugin` por la carpeta de esta instalación. Si OpenCode no encuentra Node en su propio `PATH`, añade `nodeBinary` a la entrada generada. Reinicia OpenCode después de instalar o recompilar. En el chat, `/claudoice` o `/parla-plugin:converse` activa y desactiva el modo; `/claudoice-stop` lo termina explícitamente. El servidor MCP del apartado anterior sigue disponible para hosts que no admitan plugins TUI.
 
 ### Escribir y hablar
 
