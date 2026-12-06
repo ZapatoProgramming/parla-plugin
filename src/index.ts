@@ -286,6 +286,7 @@ export {
   type AgentProfile,
 } from './agents/profile.js';
 export { resolveAgentContext, type AgentContext } from './agents/context.js';
+export { builtinHosts, resolveAgentHost, type AgentHost } from './agents/hosts.js';
 export { createConversationPrompt, createServerInstructions, VOICE_TOOL_NAMES } from './conversation/prompt.js';
 
 // Voz montada con los proveedores incluidos, para cualquier interfaz

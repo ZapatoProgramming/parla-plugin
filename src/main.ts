@@ -2,7 +2,6 @@
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { channelPathFor, listenChannel, reapChannels, type Channel } from './adapters/channel/socket-channel.js';
 import { PACKAGE_VERSION } from './adapters/shared/paths.js';
-import { queuedInput } from './agents/claude-code/queued-input.js';
 import { resolveAgentContext } from './agents/context.js';
 import { createDotEnv } from './config.js';
 import { messageOf } from './core/errors.js';
@@ -16,8 +15,8 @@ async function main(): Promise<void> {
   dotEnv.refresh();
   const agent = resolveAgentContext(process.env, process.cwd());
 
-  // Solo Claude Code tiene hooks que narran los pasos: su socket se anuncia con la reserva de la voz.
-  const channelPath = agent.profile.id === 'claude-code' ? channelPathFor(process.pid) : undefined;
+  // Un host cuyos hooks narran los pasos los envía por un socket, que se anuncia con la reserva de la voz.
+  const channelPath = agent.profile.narratesSteps ? channelPathFor(process.pid) : undefined;
   let channel: Channel | undefined;
 
   // Una sesión por conexión stdio. Un host que comparte MCP entre chats necesita un adaptador por conversación.
@@ -29,7 +28,7 @@ async function main(): Promise<void> {
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.once(signal, () => process.exit(0));
   process.stdin.once('end', () => process.exit(0));
 
-  /** La sesión de Claude Code de este servidor: el canal solo atiende sus mensajes, no los de otros chats. */
+  /** La sesión del host a la que sirve este servidor: el canal solo atiende sus mensajes, no los de otros chats. */
   let hostSession: string | undefined;
   if (channelPath) {
     // Un servidor que murió de golpe pudo dejar su socket.
@@ -49,8 +48,8 @@ async function main(): Promise<void> {
   const server = createVoiceMcpServer(session, {
     version: PACKAGE_VERSION,
     agent: agent.profile,
-    // Solo Claude Code tiene un hook que pasa el transcript; otros hosts avisan de lo escrito por su cuenta.
-    typedInput: agent.profile.id === 'claude-code' ? queuedInput : undefined,
+    // Un host sin transcript avisa de lo escrito por su cuenta.
+    typedInput: agent.host.typedInput,
     onSession: channelPath
       ? (sessionId) => {
         hostSession = sessionId;

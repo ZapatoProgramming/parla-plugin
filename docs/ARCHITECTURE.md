@@ -40,7 +40,7 @@ Claudoice sigue **puertos y adaptadores** (arquitectura hexagonal). El objetivo:
 | `adapters/` | `core/`, librerías externas, `adapters/shared` | `mcp/`, otros adaptadores |
 | `agents/profile.ts` | `core/` (errores) | MCP, proveedores de audio, Node |
 | `conversation/` | contrato y perfiles de `agents/profile.ts` | MCP, Node, proveedores de audio |
-| `agents/context.ts`, `agents/claude-code/` | perfil, flujo compartido, APIs del host y Node | proveedores de audio |
+| `agents/context.ts`, `agents/hosts.ts`, `agents/claude-code/` | perfil, flujo compartido, APIs del host y Node | proveedores de audio |
 | `agents/claude-code/*-main.ts` | lo anterior y los adaptadores de canal y reserva (son las entradas de los hooks) | proveedores de audio |
 | `agents/opencode/` | perfil, núcleo, contrato de resultados (`mcp/results.ts`), SDK de MCP | `adapters/` |
 | `mcp/` | `core/`, perfil, flujo compartido, SDK de MCP, zod | `adapters/`, hooks concretos |

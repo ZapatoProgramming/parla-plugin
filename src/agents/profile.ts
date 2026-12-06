@@ -52,12 +52,13 @@ export const opencodeAgent: AgentProfile = {
 
 export const builtinAgents: readonly AgentProfile[] = [genericAgent, claudeCodeAgent, opencodeAgent];
 
-export function resolveAgentProfile(id: string): AgentProfile {
-  const profile = builtinAgents.find((candidate) => candidate.id === id);
+/** Busca el perfil por su id. `agents` admite perfiles propios además de los incluidos. */
+export function resolveAgentProfile(id: string, agents: readonly AgentProfile[] = builtinAgents): AgentProfile {
+  const profile = agents.find((candidate) => candidate.id === id);
   if (!profile) {
     throw new VoiceError(
       'CONFIG_INVALID',
-      `Agente desconocido en CLAUDOICE_AGENT: ${id}. Disponibles: ${builtinAgents.map((agent) => agent.id).join(', ')}.`,
+      `Agente desconocido en CLAUDOICE_AGENT: ${id}. Disponibles: ${agents.map((agent) => agent.id).join(', ')}.`,
     );
   }
   return profile;

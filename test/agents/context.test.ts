@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveAgentContext } from '../../src/agents/context.js';
+import { builtinHosts, type AgentHost } from '../../src/agents/hosts.js';
 
 describe('contexto del agente', () => {
   it('un cliente genérico no hereda variables de Claude Code del entorno', () => {
@@ -41,6 +42,26 @@ describe('contexto del agente', () => {
     expect(resolveAgentContext({ CLAUDOICE_AGENT: ' ', CLAUDOICE_PROJECT_DIR: '' }, '/cwd').profile.id).toBe('generic');
     expect(() => resolveAgentContext({ CLAUDOICE_AGENT: 'typo' }, '/cwd')).toThrow(
       expect.objectContaining({ code: 'CONFIG_INVALID', message: expect.stringContaining('CLAUDOICE_AGENT') }),
+    );
+  });
+
+  it('Claude Code avisa de lo que escribe el usuario; los hosts sin transcript no', () => {
+    expect(resolveAgentContext({ CLAUDOICE_AGENT: 'claude-code' }, '/cwd').host.typedInput).toBeTypeOf('function');
+    for (const agent of ['generic', 'opencode']) {
+      expect(resolveAgentContext({ CLAUDOICE_AGENT: agent }, '/cwd').host.typedInput).toBeUndefined();
+    }
+  });
+
+  it('un host nuevo se añade a la lista sin tocar la entrada', () => {
+    const mine: AgentHost = {
+      profile: { id: 'mi-agente', displayName: 'Mi agente', assistantLabel: 'Asistente', toolPrefix: 'voz_', transcriptDisplay: 'assistant' },
+    };
+    const context = resolveAgentContext({ CLAUDOICE_AGENT: 'mi-agente' }, '/repos/proyecto', [...builtinHosts, mine]);
+    expect(context.host).toBe(mine);
+    expect(context.profile).toBe(mine.profile);
+    expect(context.label).toBe('Mi agente · proyecto');
+    expect(() => resolveAgentContext({ CLAUDOICE_AGENT: 'otro' }, '/cwd', [...builtinHosts, mine])).toThrow(
+      expect.objectContaining({ message: expect.stringContaining('mi-agente') }),
     );
   });
 });

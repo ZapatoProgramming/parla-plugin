@@ -37,11 +37,14 @@ El plugin TUI nativo usa `VoiceSession` a través de un proceso MCP privado por 
 - prefijo con el que el host expone las herramientas;
 - comando para retomar la conversación, si existe;
 - presentación de transcripciones por hook o por el asistente;
-- variable propia del host para localizar el proyecto, si existe.
+- variable propia del host para localizar el proyecto, si existe;
+- qué sabe hacer el host: narrar los pasos con sus hooks (`narratesSteps`) o alternar voz y texto (`hostInputControl`).
+
+`src/agents/hosts.ts` define `AgentHost`: el perfil más lo que el host aporta y necesita Node, como `typedInput` (Claude Code anota en un transcript lo que escribe el usuario). La entrada decide por lo que el host declara, nunca por su id.
 
 `CLAUDOICE_AGENT` selecciona `generic`, `claude-code` u `opencode`. El plugin de Claude Code fija su perfil en `plugins/claude-code/.mcp.json`, junto con `CLAUDOICE_DATA_DIR` (su carpeta de datos persistente, de donde lee `.env`, `.venv` y `voices/`); arrancar `dist/main.js` directamente usa `generic` por defecto. El perfil de OpenCode presupone que la entrada MCP se llama `claudoice`, de donde sale el prefijo `claudoice_`.
 
-La API acepta también un `AgentProfile` propio, sin modificar el núcleo. Para seleccionarlo desde la CLI hay que registrarlo en `builtinAgents`.
+La API acepta también un `AgentProfile` propio, sin modificar el núcleo. `resolveAgentContext(env, cwd, hosts)` admite hosts propios además de `builtinHosts`; para seleccionarlo desde la CLI incluida hay que añadirlo a `builtinHosts`. Integrar un agente nuevo es añadir un perfil y su `AgentHost`: ni la entrada ni el núcleo cambian.
 
 `CLAUDOICE_PROJECT_DIR` tiene prioridad sobre la variable específica del host y el cwd. Las reservas mantienen la misma ruta global y muestran etiquetas como `Claude Code · proyecto` u `OpenCode · proyecto`.
 
