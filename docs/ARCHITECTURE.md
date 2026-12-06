@@ -26,8 +26,10 @@ Claudoice sigue **puertos y adaptadores** (arquitectura hexagonal). El objetivo:
                 │  ffmpeg · afplay             │
                 └──────────────────────────────┘
 
-  main.ts: composition root. Resuelve host, proveedores, reserva y sesión;
-           después conecta el adaptador MCP por stdio.
+  voice-app.ts: monta la voz (proveedores, reserva, micrófono, .env) sin saber
+                qué interfaz la usa. Cualquier interfaz llama a createVoiceApp.
+  main.ts:      entrada MCP. Resuelve el host, pide la voz a voice-app.ts,
+                atiende el canal de pasos y conecta el adaptador MCP por stdio.
 ```
 
 **Regla de dependencias**
@@ -39,7 +41,10 @@ Claudoice sigue **puertos y adaptadores** (arquitectura hexagonal). El objetivo:
 | `agents/profile.ts` | `core/` (errores) | MCP, proveedores de audio, Node |
 | `conversation/` | contrato y perfiles de `agents/profile.ts` | MCP, Node, proveedores de audio |
 | `agents/context.ts`, `agents/claude-code/` | perfil, flujo compartido, APIs del host y Node | proveedores de audio |
+| `agents/claude-code/*-main.ts` | lo anterior y los adaptadores de canal y reserva (son las entradas de los hooks) | proveedores de audio |
+| `agents/opencode/` | perfil, núcleo, contrato de resultados (`mcp/results.ts`), SDK de MCP | `adapters/` |
 | `mcp/` | `core/`, perfil, flujo compartido, SDK de MCP, zod | `adapters/`, hooks concretos |
+| `voice-app.ts` | `core/`, `adapters/`, `config.ts` | `mcp/`, `agents/`: no sabe qué interfaz ni qué host la usa |
 | `main.ts` | todo | — |
 
 Consecuencia: el núcleo se prueba con fakes en memoria y cualquier proveedor nuevo hereda el VAD, la política de transcripción, la gestión de errores y la cancelación.
@@ -50,6 +55,8 @@ Consecuencia: el núcleo se prueba con fakes en memoria y cualquier proveedor nu
 - `resolveAgentContext` lee `CLAUDOICE_AGENT` y `CLAUDOICE_PROJECT_DIR`. Las variables de un host solo se consultan desde su perfil; un proceso de OpenCode no hereda accidentalmente `CLAUDE_PROJECT_DIR`.
 - `createConversationPrompt` es la fuente única del bucle, personalidad, avisos de trabajo y reglas de salida. MCP lo publica como prompt `converse`; el build genera `plugins/claude-code/commands/converse.md` con el frontmatter de Claude Code.
 - El hook `PostToolUse` y su `systemMessage` viven en `agents/claude-code/`. Los clientes sin ese hook reciben instrucciones para que el asistente escriba las transcripciones.
+- `createVoiceApp({ label, channel?, lockPath?, env?, dotEnv?, log? })` monta la voz con los proveedores incluidos y devuelve `{ session, releaseSync }`. Es lo que usa `main.ts` y lo que usaría cualquier otra interfaz (una app, una web local) para hablar con la sesión sin pasar por MCP. El ciclo de vida del proceso (señales, stdio) y los canales de cada host quedan fuera.
+- `mcp/results.ts` es el contrato de lo que devuelven las tools: esquemas zod tipados con los resultados de la sesión. Un cliente que llama a las tools por programa (el puente de OpenCode) los usa para leer las respuestas.
 - `createVoiceMcpServer(session, options)` recibe una `VoiceSession` ya compuesta y solo adapta el protocolo. `createVoiceServer(options)` conserva el atajo anterior para consumidores que quieren componer todo en una llamada.
 
 **Límite de identidad:** una conexión MCP no equivale necesariamente a un chat. `main.ts` crea una sesión por conexión stdio. El plugin TUI nativo de OpenCode evita ese límite al lanzar un proceso privado por `sessionID`; el perfil MCP por sí solo no resuelve el aislamiento entre chats que comparten conexión. Ver [integraciones de agentes](AGENT_INTEGRATIONS.md).
@@ -109,7 +116,7 @@ arm / listen ──► esos 150 ms entran primero: calibran endpointer y puerta,
 
 ### Qué micrófono (`MicrophoneSelector`, `src/core/microphone.ts`)
 
-Con `CLAUDOICE_MIC_DEVICE=ask` (por defecto) el usuario elige el micrófono por su nombre; un índice cambia de sitio cuando aparece otro dispositivo. La selección vive en `main.ts`, fuera de la sesión: sobrevive a que el `.env` cambie y la sesión se recomponga. `ffmpegMic` consulta el dispositivo cada vez que abre el micrófono.
+Con `CLAUDOICE_MIC_DEVICE=ask` (por defecto) el usuario elige el micrófono por su nombre; un índice cambia de sitio cuando aparece otro dispositivo. La selección vive en `voice-app.ts`, fuera de la sesión: sobrevive a que el `.env` cambie y la sesión se recomponga. `ffmpegMic` consulta el dispositivo cada vez que abre el micrófono.
 
 ```
 start_voice ─► begin(): olvida la elección anterior y lista las entradas
@@ -207,13 +214,13 @@ sin end_voice ─► ninguna operación en max(CLAUDOICE_KEEP_WARM_MINUTES, 1 mi
 - **Creación exclusiva** (`wx`): dos chats no pueden reservarla a la vez.
 - **Takeover atómico**: escritura temporal + `rename`.
 - **Caducidad por PID**: si el proceso dueño ya no existe, la reserva cuenta como libre.
-- **Liberación al salir**: `main.ts` la borra en `exit`, `SIGINT`, `SIGTERM`, `SIGHUP` y al cerrarse stdin.
+- **Liberación al salir**: `main.ts` la borra (`releaseSync` de `createVoiceApp`) en `exit`, `SIGINT`, `SIGTERM`, `SIGHUP` y al cerrarse stdin.
 
 Si dos procesos compiten a la vez por una reserva caducada y ambos creen haberla ganado, el perdedor lo detecta en su siguiente comprobación de `isMine()` y queda en pausa.
 
 ## Recursos de los proveedores
 
-`main.ts` pasa el STT y el TTS como `resources` a `createVoiceSession`, y entrega esa sesión a `createVoiceMcpServer`. La sesión de voz llama a `warmUp` al empezar (`start_voice`) y a `release` al descubrir que otra sesión tiene la voz o, tras `CLAUDOICE_KEEP_WARM_MINUTES` (5 por defecto), al terminar (`end_voice`): así retomar la conversación poco después no recarga el modelo. Un proveedor sin nada que mantener vivo simplemente no implementa esos métodos.
+`voice-app.ts` pasa el STT y el TTS como `resources` a `createVoiceSession`, y `main.ts` entrega esa sesión a `createVoiceMcpServer`. La sesión de voz llama a `warmUp` al empezar (`start_voice`) y a `release` al descubrir que otra sesión tiene la voz o, tras `CLAUDOICE_KEEP_WARM_MINUTES` (5 por defecto), al terminar (`end_voice`): así retomar la conversación poco después no recarga el modelo. Un proveedor sin nada que mantener vivo simplemente no implementa esos métodos.
 
 `warmUp` no bloquea `start_voice`: el recurso termina de prepararse mientras Claude saluda. Si falla, el error se ignora ahí y reaparece, con su mensaje, en la primera frase. Por eso `transcribe` y `synthesize` deben funcionar aunque nadie haya llamado a `warmUp`.
 
@@ -283,7 +290,7 @@ Cada adaptador exporta una definición:
 defineProvider({ kind, id, description, configSchema, fromEnv, create })
 ```
 
-`main.ts` elige por `CLAUDOICE_STT` / `CLAUDOICE_TTS`, valida la configuración con zod y construye el puerto. Si falta configuración, el servidor **arranca igualmente** con un puerto que falla al usarse (`unavailablePort`): el mensaje llega a Claude como resultado de la tool en lugar de un servidor MCP caído.
+`voice-app.ts` elige por `CLAUDOICE_STT` / `CLAUDOICE_TTS`, valida la configuración con zod y construye el puerto. Si falta configuración, el servidor **arranca igualmente** con un puerto que falla al usarse (`unavailablePort`): el mensaje llega a Claude como resultado de la tool en lugar de un servidor MCP caído.
 
 ## Errores
 
