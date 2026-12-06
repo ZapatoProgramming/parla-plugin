@@ -2,7 +2,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "mcp__plugin_claudoice_claudoice__(listen|ask|start_voice)",
+        "matcher": "mcp__plugin_parla-plugin_parla-plugin__(listen|ask|start_voice)",
         "hooks": [
           {
             "type": "command",
@@ -23,7 +23,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "mcp__plugin_claudoice_claudoice__(listen|ask)",
+        "matcher": "mcp__plugin_parla-plugin_parla-plugin__(listen|ask)",
         "hooks": [
           {
             "type": "command",

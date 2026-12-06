@@ -137,7 +137,7 @@ export function createVoiceApp(options: VoiceAppOptions): VoiceApp {
   return { session, releaseSync: () => lock.releaseSync() };
 }
 
-/** Un error de configuración dice cómo arreglarlo. En el plugin, eso es /claudoice:setup. */
+/** Un error de configuración dice cómo arreglarlo. En el plugin, eso es /parla-plugin:setup. */
 function withSetupHint<T>(build: () => T): T {
   try {
     return build();

@@ -10,7 +10,7 @@ Dos carpetas:
 - **Plugin** — `${CLAUDE_PLUGIN_ROOT}`. Se reemplaza en cada actualización: no guardes nada aquí.
 - **Datos** — `${CLAUDE_PLUGIN_DATA}`. Persiste: aquí van `.env`, `.venv/` y `voices/`.
 
-Empieza cada comando con esta línea. Si una ruta te llega sin sustituir, usa `DATA="$HOME/.claude/plugins/data/claudoice-claudoice"`. El `PATH` añade Homebrew, que no estará en el de esta sesión si lo acabas de instalar:
+Empieza cada comando con esta línea. Si una ruta te llega sin sustituir, usa `DATA="$HOME/.claude/plugins/data/parla-plugin-parla-plugin"`. El `PATH` añade Homebrew, que no estará en el de esta sesión si lo acabas de instalar:
 
 ```sh
 DATA="${CLAUDE_PLUGIN_DATA}"; export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
@@ -35,7 +35,7 @@ grep -c '^ELEVENLABS_API_KEY=.' "$DATA/.env" 2>/dev/null
 
 - `run-node.sh --version` muestra el Node que usará Claudoice (hace falta el 22 o superior) o explica que falta.
 - No muestres nunca `ELEVENLABS_API_KEY`: la última línea solo dice si tiene valor.
-- Fíjate en si tienes herramientas `mcp__plugin_claudoice_claudoice__*`. Si no están, el servidor no arrancó, casi siempre porque falta Node. Se arregla en el paso 2 y se reconecta en el 4.
+- Fíjate en si tienes herramientas `mcp__plugin_parla-plugin_parla-plugin__*`. Si no están, el servidor no arrancó, casi siempre porque falta Node. Se arregla en el paso 2 y se reconecta en el 4.
 
 Resume en una lista corta lo que hay y lo que falta. No reinstales lo que funciona.
 
@@ -109,10 +109,10 @@ Como mínimo, `CLAUDOICE_TTS` y lo que pida ese proveedor. Si el venv está en o
 
 ## 4. Aplicar y probar
 
-1. Si en el paso 0 tenías las herramientas de Claudoice, no hay nada que reiniciar: la próxima conversación lee el `.env` nuevo. Si no las tenías, pídele que reconecte `plugin:claudoice:claudoice` en `/mcp`.
+1. Si en el paso 0 tenías las herramientas de Claudoice, no hay nada que reiniciar: la próxima conversación lee el `.env` nuevo. Si no las tenías, pídele que reconecte `plugin:parla-plugin:parla-plugin` en `/mcp`.
 2. La primera vez, macOS pide permiso de micrófono para la app de terminal (Terminal, iTerm, VS Code…): basta con aceptarlo. Si `listen` nunca oye nada: Ajustes del Sistema → Privacidad y seguridad → Micrófono.
 3. Para que no pida permiso en cada turno de la conversación, ofrece añadir a `permissions.allow` de `~/.claude/settings.json`, sin tocar lo que ya haya, y pidiendo permiso antes de editarlo:
-   `mcp__plugin_claudoice_claudoice__start_voice`, `mcp__plugin_claudoice_claudoice__end_voice`,
-   `mcp__plugin_claudoice_claudoice__listen`, `mcp__plugin_claudoice_claudoice__speak`, `mcp__plugin_claudoice_claudoice__ask`,
-   `mcp__plugin_claudoice_claudoice__set_microphone`.
-4. Termina diciéndole que escriba `/claudoice:converse`. No lo lances tú.
+   `mcp__plugin_parla-plugin_parla-plugin__start_voice`, `mcp__plugin_parla-plugin_parla-plugin__end_voice`,
+   `mcp__plugin_parla-plugin_parla-plugin__listen`, `mcp__plugin_parla-plugin_parla-plugin__speak`, `mcp__plugin_parla-plugin_parla-plugin__ask`,
+   `mcp__plugin_parla-plugin_parla-plugin__set_microphone`.
+4. Termina diciéndole que escriba `/parla-plugin:converse`. No lo lances tú.

@@ -1,6 +1,6 @@
 # Claudoice
 
-Conversa por voz con Claude Code. Escribe `/claudoice:converse`, elige **Hablar** y:
+Conversa por voz con Claude Code. Escribe `/parla-plugin:converse`, elige **Hablar** y:
 
 1. El micrófono se abre, mide el ruido de la sala y suena un *tink*: ya te está escuchando. Habla todo lo que quieras; el *tink* no entra en la grabación.
 2. Cuando haces una pausa de unos 2 segundos, se corta la grabación.
@@ -14,7 +14,7 @@ Di **"salir"** o **"adiós"** para terminar (Esc siempre funciona). Si quieres u
 
 Cuando Claude necesita que decidas algo, te lee la pregunta con opciones numeradas ("Uno, Whisper local: gratis. Dos, ElevenLabs…"). Contesta como quieras: "la dos", "la primera", "la de ElevenLabs", "repite" o una respuesta libre.
 
-**Varios chats:** solo uno puede tener la voz. Si lanzas `/claudoice:converse` en un chat mientras otro la usa, Claude te pregunta por texto si quieres pausarla allí; si aceptas, el otro chat se detiene al instante y te avisa por texto. Para retomarla allí, vuelve a escribir `/claudoice:converse` en ese chat. Decir "salir" o cerrar el chat la libera.
+**Varios chats:** solo uno puede tener la voz. Si lanzas `/parla-plugin:converse` en un chat mientras otro la usa, Claude te pregunta por texto si quieres pausarla allí; si aceptas, el otro chat se detiene al instante y te avisa por texto. Para retomarla allí, vuelve a escribir `/parla-plugin:converse` en ese chat. Decir "salir" o cerrar el chat la libera.
 
 STT y TTS son intercambiables: ver [docs/ADAPTERS.md](docs/ADAPTERS.md).
 
@@ -26,7 +26,7 @@ Estado y puntos de extensión: [docs/AGENT_INTEGRATIONS.md](docs/AGENT_INTEGRATI
 
 ## Requisitos
 
-Con el plugin de Claude Code, `/claudoice:setup` instala todo esto por ti: solo necesitas macOS y [Homebrew](https://brew.sh) (si no lo tienes, el setup te dice cómo instalarlo).
+Con el plugin de Claude Code, `/parla-plugin:setup` instala todo esto por ti: solo necesitas macOS y [Homebrew](https://brew.sh) (si no lo tienes, el setup te dice cómo instalarlo).
 
 - macOS (usa `avfoundation` para el micrófono y `afplay` para el audio)
 - Node.js ≥ 22
@@ -50,14 +50,14 @@ En Claude Code:
 
 ```
 /plugin marketplace add ZapatoProgramming/claudoice
-/plugin install claudoice@claudoice
+/plugin install parla-plugin@parla-plugin
 ```
 
-Después escribe `/claudoice:setup` (o pídele a Claude **"configura Claudoice"**): comprueba lo que falta, te ayuda a elegir la voz, instala Node, `ffmpeg`, `whisper-cpp` y lo que pida esa voz, descarga el modelo de Whisper y escribe la configuración. Te pide permiso una vez, antes de instalar o descargar nada. Si no tienes Homebrew, es lo único que tendrás que hacer fuera de Claude Code: su instalador pide tu contraseña de administrador.
+Después escribe `/parla-plugin:setup` (o pídele a Claude **"configura Claudoice"**): comprueba lo que falta, te ayuda a elegir la voz, instala Node, `ffmpeg`, `whisper-cpp` y lo que pida esa voz, descarga el modelo de Whisper y escribe la configuración. Te pide permiso una vez, antes de instalar o descargar nada. Si no tienes Homebrew, es lo único que tendrás que hacer fuera de Claude Code: su instalador pide tu contraseña de administrador.
 
-Cuando termine, escribe `/claudoice:converse`. No hace falta reiniciar Claude Code: el servidor relee la configuración al empezar cada conversación por voz. La primera vez, macOS te pedirá permiso de micrófono para tu app de terminal.
+Cuando termine, escribe `/parla-plugin:converse`. No hace falta reiniciar Claude Code: el servidor relee la configuración al empezar cada conversación por voz. La primera vez, macOS te pedirá permiso de micrófono para tu app de terminal.
 
-El plugin ya trae el servidor compilado, sin `npm install`. Tu configuración vive fuera de él, en `~/.claude/plugins/data/claudoice-claudoice/`: `.env`, el `.venv` de los TTS de Python y `voices/` para F5-TTS. Así sobrevive a las actualizaciones (`/plugin marketplace update claudoice`).
+El plugin ya trae el servidor compilado, sin `npm install`. Tu configuración vive fuera de él, en `~/.claude/plugins/data/parla-plugin-parla-plugin/`: `.env`, el `.venv` de los TTS de Python y `voices/` para F5-TTS. Así sobrevive a las actualizaciones (`/plugin marketplace update claudoice`).
 
 ## Instalación desde el código
 
@@ -87,11 +87,11 @@ El comando concede sus herramientas de voz durante la conversación. Si aun así
 {
   "permissions": {
     "allow": [
-      "mcp__plugin_claudoice_claudoice__start_voice",
-      "mcp__plugin_claudoice_claudoice__end_voice",
-      "mcp__plugin_claudoice_claudoice__listen",
-      "mcp__plugin_claudoice_claudoice__speak",
-      "mcp__plugin_claudoice_claudoice__ask"
+      "mcp__plugin_parla-plugin_parla-plugin__start_voice",
+      "mcp__plugin_parla-plugin_parla-plugin__end_voice",
+      "mcp__plugin_parla-plugin_parla-plugin__listen",
+      "mcp__plugin_parla-plugin_parla-plugin__speak",
+      "mcp__plugin_parla-plugin_parla-plugin__ask"
     ]
   }
 }
@@ -139,7 +139,7 @@ En el plugin TUI nativo, escribir en el cuadro pausa el micrófono sin liberar l
 
 ## Configuración (`.env`)
 
-El `.env` está en `~/.claude/plugins/data/claudoice-claudoice/` con el plugin instalado, y en la raíz del repo si lo ejecutas desde el código. Las variables del shell tienen prioridad. El servidor lo relee al empezar cada conversación por voz (`start_voice`): un cambio vale en la siguiente, sin reiniciar nada.
+El `.env` está en `~/.claude/plugins/data/parla-plugin-parla-plugin/` con el plugin instalado, y en la raíz del repo si lo ejecutas desde el código. Las variables del shell tienen prioridad. El servidor lo relee al empezar cada conversación por voz (`start_voice`): un cambio vale en la siguiente, sin reiniciar nada.
 
 | Variable | Por defecto | Qué hace |
 |---|---|---|
@@ -183,13 +183,13 @@ El `.env` está en `~/.claude/plugins/data/claudoice-claudoice/` con el plugin i
 
 ## Solución de problemas
 
-- **`plugin:claudoice:claudoice` no conecta en `/mcp`**: casi siempre falta Node.js 22 o superior; el log del servidor lo dice. Escribe `/claudoice:setup` y, cuando termine, reconéctalo en `/mcp`.
+- **`plugin:parla-plugin:parla-plugin` no conecta en `/mcp`**: casi siempre falta Node.js 22 o superior; el log del servidor lo dice. Escribe `/parla-plugin:setup` y, cuando termine, reconéctalo en `/mcp`.
 - **`[MIC_UNAVAILABLE] … silencio absoluto`**: el error dice de qué entrada está grabando y cuáles hay. Si no es la que esperabas, elige otra al empezar la conversación (con `CLAUDOICE_MIC_DEVICE=ask`), cámbiala en Ajustes del Sistema → Sonido → Entrada o fija `CLAUDOICE_MIC_DEVICE`; un dispositivo virtual como el de Teams o OBS entrega silencio digital. Si la entrada es la correcta, da permiso de micrófono a tu terminal en Ajustes del Sistema → Privacidad y seguridad → Micrófono y reiníciala.
 - **`[MIC_UNAVAILABLE] … dejó de enviar audio`**: el micrófono no entregó audio en 5 s, casi siempre porque se desconectó. Con `CLAUDOICE_MIC_DEVICE=ask`, Claude pregunta por otro sin cortar la conversación.
-- **`[MODEL_MISSING]`**: `/claudoice:setup`, o `npm run download-model` desde el código.
+- **`[MODEL_MISSING]`**: `/parla-plugin:setup`, o `npm run download-model` desde el código.
 - **Transcribe frases que no dijiste** ("Subtítulos por Amara.org", "La Iglesia de Jesucristo…"): Whisper recibió audio sin voz. Ejecuta `npm run download-model` para descargar el modelo de VAD y reinicia la conversación.
 - **Nunca detecta que terminaste**: hay mucho ruido de fondo; baja `CLAUDOICE_SILENCE_MS` o usa unos auriculares con micro.
-- **`[CONFIG_INVALID] Falta ELEVENLABS_API_KEY`**: aún no configuraste la voz. Escribe `/claudoice:setup`, o rellena `.env` o usa `CLAUDOICE_TTS=macos-say`.
+- **`[CONFIG_INVALID] Falta ELEVENLABS_API_KEY`**: aún no configuraste la voz. Escribe `/parla-plugin:setup`, o rellena `.env` o usa `CLAUDOICE_TTS=macos-say`.
 - **`kokoro-server se cerró al arrancar`**: el mensaje trae el final del error de Python. Lo habitual es `No module named 'kokoro'` (instálalo en el `.venv` o apunta `KOKORO_PYTHON` al Python correcto) o una voz inexistente en `KOKORO_VOICE`.
 - **`kokoro-server no terminó de cargar el modelo`** la primera vez: la descarga (~313 MB) no cupo en los 2 minutos de arranque. Descárgalo antes con `<python del .venv> scripts/kokoro-server.py --download-only --voice <tu voz>` (en el plugin, `server/scripts/`).
 - **`f5tts-server no terminó de cargar el modelo`**: la primera vez descarga ~1,4 GB. Descárgalo antes con `<python del .venv> scripts/f5tts-server.py --download-only` (en el plugin, `server/scripts/`).

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { echoTranscript } from '../../../src/agents/claude-code/transcript-echo.js';
 
-const LISTEN = 'mcp__plugin_claudoice_claudoice__listen';
-const ASK = 'mcp__plugin_claudoice_claudoice__ask';
+const LISTEN = 'mcp__plugin_parla-plugin_parla-plugin__listen';
+const ASK = 'mcp__plugin_parla-plugin_parla-plugin__ask';
 
 function hookInput(toolName: string, result: unknown) {
   return { tool_name: toolName, tool_response: [{ type: 'text', text: JSON.stringify(result) }] };
@@ -44,7 +44,7 @@ describe('echoTranscript', () => {
   });
 
   it('ignora otras herramientas, errores y entradas mal formadas', () => {
-    expect(echoTranscript(hookInput('mcp__plugin_claudoice_claudoice__speak', { status: 'ok' }))).toBeNull();
+    expect(echoTranscript(hookInput('mcp__plugin_parla-plugin_parla-plugin__speak', { status: 'ok' }))).toBeNull();
     expect(echoTranscript({ tool_name: LISTEN, tool_response: [{ type: 'text', text: '[MIC_FAILED] sin micro' }] })).toBeNull();
     expect(echoTranscript({ tool_name: LISTEN })).toBeNull();
     expect(echoTranscript(null)).toBeNull();

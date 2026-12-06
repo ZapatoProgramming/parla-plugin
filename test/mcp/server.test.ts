@@ -56,7 +56,7 @@ describe('createVoiceServer', () => {
       'start_voice',
     ]);
     expect(client.getInstructions()).toContain('breve');
-    expect(client.getInstructions()).not.toContain('/claudoice:converse');
+    expect(client.getInstructions()).not.toContain('/parla-plugin:converse');
   });
 
   it('en Claude Code no publica set_input_mode: el host corta la escucha con el transcript', async () => {

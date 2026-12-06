@@ -1,5 +1,5 @@
 {
-  "name": "claudoice",
+  "name": "parla-plugin",
   "version": "0.9.1",
   "description": "Voz para agentes de programación mediante MCP: STT, TTS e integración con el agente intercambiables.",
   "type": "module",
@@ -19,7 +19,7 @@
     }
   },
   "bin": {
-    "claudoice": "./dist/main.js"
+    "parla-plugin": "./dist/main.js"
   },
   "files": [
     "dist",

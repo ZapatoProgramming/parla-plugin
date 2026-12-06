@@ -10,7 +10,7 @@ export interface ReloadableSessionOptions {
 }
 
 /**
- * Sesión de voz que se recompone en `start` cuando cambia la configuración: lo que escribe /claudoice:setup vale en la
+ * Sesión de voz que se recompone en `start` cuando cambia la configuración: lo que escribe /parla-plugin:setup vale en la
  * siguiente conversación sin reiniciar el servidor. Nunca se recompone con una operación en curso; entonces espera al
  * siguiente `start`. Si la configuración no es válida, el servidor arranca igualmente y cada operación devuelve el
  * error hasta que se corrija.

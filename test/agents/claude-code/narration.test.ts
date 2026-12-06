@@ -33,7 +33,7 @@ describe('narrationFor', () => {
   it('no narra lecturas, ediciones ni las herramientas de voz', () => {
     expect(narrationFor(preToolUse('Read', { file_path: '/a.ts', description: 'x' }))).toBeNull();
     expect(narrationFor(preToolUse('Edit', { file_path: '/a.ts' }))).toBeNull();
-    expect(narrationFor(preToolUse('mcp__plugin_claudoice_claudoice__speak', { text: 'Hola' }))).toBeNull();
+    expect(narrationFor(preToolUse('mcp__plugin_parla-plugin_parla-plugin__speak', { text: 'Hola' }))).toBeNull();
   });
 
   it('recorta una descripción larga a 150 caracteres', () => {

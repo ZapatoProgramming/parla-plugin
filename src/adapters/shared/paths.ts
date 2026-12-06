@@ -89,10 +89,10 @@ export const venvInstallHint = (packages: string): string =>
 
 /**
  * Cómo arreglar lo que falta, para los mensajes de error. Quien instaló el plugin no tiene el repo ni npm:
- * lo arregla /claudoice:setup. Desde el código, `repoFix`. Sin punto final, para que quien llama lo continúe.
+ * lo arregla /parla-plugin:setup. Desde el código, `repoFix`. Sin punto final, para que quien llama lo continúe.
  */
 export const setupHint = (action: string, repoFix: string, layout: DataLayout = DATA_LAYOUT): string =>
-  layout.plugin ? `Escribe /claudoice:setup para ${action}` : repoFix;
+  layout.plugin ? `Escribe /parla-plugin:setup para ${action}` : repoFix;
 
 /** Ruta de un script de scripts/. */
 export const scriptPath = (name: string): string => join(PACKAGE_ROOT, 'scripts', name);

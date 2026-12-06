@@ -1,5 +1,5 @@
 {
-  "name": "claudoice-plugin-server",
+  "name": "parla-plugin-server",
   "private": true,
   "version": "0.9.1",
   "type": "module",

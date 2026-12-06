@@ -1,6 +1,6 @@
 ---
 description: Conversación por voz con Claude (escucha → responde en voz → vuelve a escuchar)
-allowed-tools: mcp__plugin_claudoice_claudoice__start_voice, mcp__plugin_claudoice_claudoice__end_voice, mcp__plugin_claudoice_claudoice__listen, mcp__plugin_claudoice_claudoice__speak, mcp__plugin_claudoice_claudoice__ask, mcp__plugin_claudoice_claudoice__set_microphone
+allowed-tools: mcp__plugin_parla-plugin_parla-plugin__start_voice, mcp__plugin_parla-plugin_parla-plugin__end_voice, mcp__plugin_parla-plugin_parla-plugin__listen, mcp__plugin_parla-plugin_parla-plugin__speak, mcp__plugin_parla-plugin_parla-plugin__ask, mcp__plugin_parla-plugin_parla-plugin__set_microphone
 ---
 
 <!-- Generado por npm run build desde src/conversation/prompt.ts. Edita la fuente, no este archivo. -->
@@ -11,12 +11,12 @@ Entra en modo conversación por voz con el usuario y mantenlo hasta que pida sal
 
 En las instrucciones se usan nombres cortos. Invoca las herramientas de Claudoice con estos nombres en Claude Code (si el cliente les añade otro prefijo, usa los nombres publicados por él):
 
-- `start_voice` → `mcp__plugin_claudoice_claudoice__start_voice`
-- `end_voice` → `mcp__plugin_claudoice_claudoice__end_voice`
-- `listen` → `mcp__plugin_claudoice_claudoice__listen`
-- `speak` → `mcp__plugin_claudoice_claudoice__speak`
-- `ask` → `mcp__plugin_claudoice_claudoice__ask`
-- `set_microphone` → `mcp__plugin_claudoice_claudoice__set_microphone`
+- `start_voice` → `mcp__plugin_parla-plugin_parla-plugin__start_voice`
+- `end_voice` → `mcp__plugin_parla-plugin_parla-plugin__end_voice`
+- `listen` → `mcp__plugin_parla-plugin_parla-plugin__listen`
+- `speak` → `mcp__plugin_parla-plugin_parla-plugin__speak`
+- `ask` → `mcp__plugin_parla-plugin_parla-plugin__ask`
+- `set_microphone` → `mcp__plugin_parla-plugin_parla-plugin__set_microphone`
 
 ## Personalidad
 
@@ -139,7 +139,7 @@ Llama a `speak` con "Aquí estaré cuando me necesite." y `listenAfter: false`. 
 
 ## Pausa
 
-Otra sesión tomó la voz. No llames a más herramientas de voz (tampoco a `speak`: interrumpirías la otra conversación). Escribe por texto: "Pausé la voz aquí: otra sesión la está usando. Escriba /claudoice:converse para retomarla." y termina.
+Otra sesión tomó la voz. No llames a más herramientas de voz (tampoco a `speak`: interrumpirías la otra conversación). Escribe por texto: "Pausé la voz aquí: otra sesión la está usando. Escriba /parla-plugin:converse para retomarla." y termina.
 
 ## Cómo responder
 

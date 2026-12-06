@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { withTranscriptPath } from '../../../src/agents/claude-code/transcript-path.js';
 
-const LISTEN = 'mcp__plugin_claudoice_claudoice__listen';
-const ASK = 'mcp__plugin_claudoice_claudoice__ask';
-const SPEAK = 'mcp__plugin_claudoice_claudoice__speak';
-const START = 'mcp__plugin_claudoice_claudoice__start_voice';
+const LISTEN = 'mcp__plugin_parla-plugin_parla-plugin__listen';
+const ASK = 'mcp__plugin_parla-plugin_parla-plugin__ask';
+const SPEAK = 'mcp__plugin_parla-plugin_parla-plugin__speak';
+const START = 'mcp__plugin_parla-plugin_parla-plugin__start_voice';
 const TRANSCRIPT = '/Users/u/.claude/projects/p/sesion.jsonl';
 
 describe('withTranscriptPath', () => {

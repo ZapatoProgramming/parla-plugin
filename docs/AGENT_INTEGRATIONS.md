@@ -6,7 +6,7 @@ Aquí «agente» es el host que ejecuta la conversación (Claude Code, OpenCode 
 
 | Integración | Entrada | Transcripciones visibles | Identidad de voz |
 |---|---|---|---|
-| Claude Code | Plugin, `/claudoice:converse`, MCP stdio | Hook `PostToolUse` | Una sesión por proceso del plugin |
+| Claude Code | Plugin, `/parla-plugin:converse`, MCP stdio | Hook `PostToolUse` | Una sesión por proceso del plugin |
 | OpenCode TUI | Plugin `./tui`, comandos `/claudoice` y `/claudoice:converse` | El plugin conserva el chat y lee las respuestas | Una sesión y un proceso de voz por `sessionID`; reserva global del dispositivo |
 | OpenCode MCP | Perfil MCP `opencode` y prompt `converse` | El asistente las escribe | Una sesión por conexión MCP; sin aislamiento entre chats que compartan conexión |
 | MCP genérico | Herramientas y prompt `converse` | El asistente las escribe | Una sesión por conexión MCP |
