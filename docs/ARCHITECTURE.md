@@ -37,10 +37,10 @@ Claudoice sigue **puertos y adaptadores** (arquitectura hexagonal). El objetivo:
 | Capa | Puede importar | No puede importar |
 |---|---|---|
 | `core/` | solo `core/` | Node (`node:*`), librerías externas, `adapters/`, `mcp/`, `agents/` |
-| `adapters/` | `core/`, librerías externas, `adapters/shared` | `mcp/`, otros adaptadores |
+| `adapters/` | `core/`, librerías externas, `adapters/shared`, el registro de proveedores (`adapters/registry.ts`) | `mcp/`, `agents/`, otros adaptadores (salvo `adapters/builtin.ts`, el catálogo de los incluidos) |
 | `agents/profile.ts` | `core/` (errores) | MCP, proveedores de audio, Node |
 | `conversation/` | contrato y perfiles de `agents/profile.ts` | MCP, Node, proveedores de audio |
-| `agents/context.ts`, `agents/hosts.ts`, `agents/claude-code/` | perfil, flujo compartido, APIs del host y Node | proveedores de audio |
+| `agents/context.ts`, `agents/hosts.ts`, `agents/claude-code/` | perfil, flujo compartido, núcleo, APIs del host y Node | `adapters/` |
 | `agents/claude-code/*-main.ts` | lo anterior y los adaptadores de canal y reserva (son las entradas de los hooks) | proveedores de audio |
 | `agents/opencode/` | perfil, núcleo, contrato de resultados (`mcp/results.ts`), SDK de MCP | `adapters/` |
 | `mcp/` | `core/`, perfil, flujo compartido, SDK de MCP, zod | `adapters/`, hooks concretos |
@@ -48,6 +48,8 @@ Claudoice sigue **puertos y adaptadores** (arquitectura hexagonal). El objetivo:
 | `main.ts` | todo | — |
 
 Consecuencia: el núcleo se prueba con fakes en memoria y cualquier proveedor nuevo hereda el VAD, la política de transcripción, la gestión de errores y la cancelación.
+
+`test/architecture.test.ts` comprueba esta tabla en cada `npm test`: las capas de `src/` funcionan como lista blanca, y Node y las librerías externas solo se prohíben donde la fila lo dice. Cada archivo de `src/` tiene que pertenecer a una sola fila; `config.ts`, `index.ts` y `testing/` todavía no tienen la suya. Si una capa necesita importar algo nuevo, cambian a la vez la tabla y el test.
 
 ## Frontera con el agente
 

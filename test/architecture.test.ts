@@ -55,7 +55,9 @@ const rules: Rule[] = [
   },
   {
     layer: 'adapters/',
-    mayImport: 'core/, librerías externas y adapters/shared (ni mcp/, ni agents/, ni otros adaptadores)',
+    mayImport:
+      'core/, librerías externas, adapters/shared y el registro de proveedores (ni mcp/, ni agents/, ni otros ' +
+      'adaptadores salvo en adapters/builtin.ts)',
     covers: (file) => file.startsWith('adapters/'),
     allows: (dependency, file) =>
       isNode(dependency) ||
@@ -80,7 +82,7 @@ const rules: Rule[] = [
   },
   {
     layer: 'agents/context.ts, agents/hosts.ts, agents/claude-code/',
-    mayImport: 'perfil, flujo compartido, núcleo, APIs del host y Node; ningún proveedor de audio',
+    mayImport: 'perfil, flujo compartido, núcleo, APIs del host y Node; nada de adapters/',
     covers: (file) =>
       file === 'agents/context.ts' ||
       file === 'agents/hosts.ts' ||
@@ -131,8 +133,8 @@ const rules: Rule[] = [
 ];
 
 /**
- * Archivos que la tabla todavía no recoge: la configuración, la API pública del paquete y los contratos que
- * reutilizan los tests de adaptadores. Cualquier otro archivo nuevo de src/ necesita su fila.
+ * Archivos que la tabla todavía no recoge, y lo dice: la configuración, la API pública del paquete y los contratos
+ * que reutilizan los tests de adaptadores. Cualquier otro archivo nuevo de src/ necesita su fila.
  */
 const OUTSIDE_THE_TABLE = ['config.ts', 'index.ts', 'testing/'];
 
