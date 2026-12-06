@@ -1,5 +1,5 @@
 /**
- * API pública de Claudoice. Permite montar el servidor con adaptadores propios sin hacer fork:
+ * API pública de Parla-Plugin. Permite montar el servidor con adaptadores propios sin hacer fork:
  *
  *   const server = createVoiceServer({
  *     listen: createListen({ source: ffmpegMic(), stt: miStt }),

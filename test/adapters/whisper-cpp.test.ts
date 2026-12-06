@@ -74,12 +74,12 @@ describe('whisperCppStt', () => {
   });
 
   it('usa autodetección si no se indica idioma y envía el prompt configurado', async () => {
-    const { stt, requests } = setup({ prompt: 'Claudoice, TypeScript' });
+    const { stt, requests } = setup({ prompt: 'Parla-Plugin, TypeScript' });
 
     await stt.transcribe(clip);
 
     expect(requests[0]!.form.get('language')).toBe('auto');
-    expect(requests[0]!.form.get('prompt')).toBe('Claudoice, TypeScript');
+    expect(requests[0]!.form.get('prompt')).toBe('Parla-Plugin, TypeScript');
   });
 
   it('carga el modelo una sola vez y lo reutiliza entre frases', async () => {

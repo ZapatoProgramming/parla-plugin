@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Servidor local de F5-TTS para Claudoice: habla con la voz de un audio de referencia.
+"""Servidor local de F5-TTS para Parla-Plugin: habla con la voz de un audio de referencia.
 
 Carga el modelo una sola vez y responde con el protocolo de local_tts_server.py:
   GET  /health      200 cuando ya acepta peticiones (mientras carga, el puerto aún no escucha)
@@ -19,7 +19,7 @@ DEFAULT_VOCAB = 'hf://jpgallegoar/F5-Spanish/vocab.txt'
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description='Servidor local de F5-TTS para Claudoice.')
+    parser = argparse.ArgumentParser(description='Servidor local de F5-TTS para Parla-Plugin.')
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int)
     parser.add_argument('--ref-audio', help='Audio de la voz a clonar (5–12 s).')

@@ -38,7 +38,7 @@ export async function connectVoiceBridge(directory: string, nodeBinary = 'node',
     await connecting;
   } catch (error) {
     await transport.close();
-    throw new Error(`No se pudo iniciar Claudoice. ${stderr.trim() || String(error)}`, { cause: error });
+    throw new Error(`No se pudo iniciar Parla-Plugin. ${stderr.trim() || String(error)}`, { cause: error });
   }
 
   async function call<T>(name: string, args: Record<string, unknown>, schema: z.ZodType<T>, signal?: AbortSignal): Promise<T> {

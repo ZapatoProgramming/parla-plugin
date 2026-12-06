@@ -72,7 +72,7 @@ export const DATA_LAYOUT = resolveDataLayout(process.env, PACKAGE_ROOT);
 
 /**
  * Voz que clonan F5-TTS y Qwen3-TTS (5–12 s, una sola persona, sin música ni ruido) y su transcripción exacta.
- * Claudoice no trae ninguna: cada quien pone la suya, o una que tenga permiso para usar. Nunca se versiona.
+ * Parla-Plugin no trae ninguna: cada quien pone la suya, o una que tenga permiso para usar. Nunca se versiona.
  */
 export const DEFAULT_REF_AUDIO = join(DATA_LAYOUT.voicesDir, 'ref_5s.wav');
 export const DEFAULT_REF_TEXT = join(DATA_LAYOUT.voicesDir, 'ref_5s.txt');

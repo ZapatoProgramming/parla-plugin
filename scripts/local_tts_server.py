@@ -1,10 +1,10 @@
-"""Servidor HTTP común a los TTS locales de Claudoice (kokoro-server, f5tts-server).
+"""Servidor HTTP común a los TTS locales de Parla-Plugin (kokoro-server, f5tts-server).
 
 Protocolo que espera src/adapters/shared/local-tts.ts:
   GET  /health      200 cuando ya acepta peticiones (mientras carga, el puerto aún no escucha)
   POST /synthesize  {"text": "..."} -> audio/wav PCM16, o {"error": "..."}
 
-Claudoice descarta el stdout de estos procesos; los errores van a stderr.
+Parla-Plugin descarta el stdout de estos procesos; los errores van a stderr.
 """
 
 import io
@@ -65,7 +65,7 @@ def serve(name, host, port, synthesize):
             self._send(status, 'application/json', json.dumps({'error': message}).encode('utf-8'))
 
         def log_message(self, format, *args):
-            # Sin log por petición: stderr queda para los errores que Claudoice muestra al fallar.
+            # Sin log por petición: stderr queda para los errores que Parla-Plugin muestra al fallar.
             pass
 
     # Un solo hilo: el modelo atiende las frases de una en una.

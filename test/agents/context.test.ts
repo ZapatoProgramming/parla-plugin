@@ -28,7 +28,7 @@ describe('contexto del agente', () => {
     expect(context.label).toBe('OpenCode · opencode');
   });
 
-  it('el directorio explícito de Claudoice tiene prioridad en cualquier host', () => {
+  it('el directorio explícito de Parla-Plugin tiene prioridad en cualquier host', () => {
     for (const agent of ['generic', 'claude-code', 'opencode']) {
       const context = resolveAgentContext(
         { PARLA_AGENT: agent, PARLA_PROJECT_DIR: ' /repos/elegido ', CLAUDE_PROJECT_DIR: '/repos/claude' },

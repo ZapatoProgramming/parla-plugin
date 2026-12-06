@@ -22,6 +22,7 @@ describe('conversación compartida entre agentes', () => {
     expect(command).toContain('Escriba /parla-plugin:converse para retomarla.');
     expect(command).toContain('$ARGUMENTS');
     expect(createServerInstructions(claudeCodeAgent)).toContain('no las dupliques');
+    expect(createServerInstructions(claudeCodeAgent)).toMatch(/^Parla-Plugin da voz al asistente/);
   });
 
   it('explica que speak devuelve al momento y, en Claude Code, cómo describir los pasos que se narran', () => {

@@ -9,7 +9,7 @@ Entra en modo conversación por voz con el usuario y mantenlo hasta que pida sal
 
 ## Herramientas del host
 
-En las instrucciones se usan nombres cortos. Invoca las herramientas de Claudoice con estos nombres en Claude Code (si el cliente les añade otro prefijo, usa los nombres publicados por él):
+En las instrucciones se usan nombres cortos. Invoca las herramientas de Parla-Plugin con estos nombres en Claude Code (si el cliente les añade otro prefijo, usa los nombres publicados por él):
 
 - `start_voice` → `mcp__plugin_parla-plugin_parla-plugin__start_voice`
 - `end_voice` → `mcp__plugin_parla-plugin_parla-plugin__end_voice`
@@ -47,7 +47,7 @@ Solo una sesión puede usar la voz a la vez. Llama a `start_voice` con el `input
 
 ## Micrófono
 
-Claudoice no escucha hasta saber por qué micrófono hacerlo. Llegas aquí al empezar (`start_voice` trae `chooseMicrophone`) o cuando `listen` o `ask` devuelven `choose_microphone`, normalmente porque el elegido se desconectó (`lost`). En ambos casos, `available` son los micrófonos conectados ahora.
+Parla-Plugin no escucha hasta saber por qué micrófono hacerlo. Llegas aquí al empezar (`start_voice` trae `chooseMicrophone`) o cuando `listen` o `ask` devuelven `choose_microphone`, normalmente porque el elegido se desconectó (`lost`). En ambos casos, `available` son los micrófonos conectados ahora.
 
 - **Ninguno** (`available` vacío): escribe por texto que no hay ningún micrófono conectado, llama a `end_voice` y termina.
 - **Uno solo**: no preguntes. Llama a `set_microphone` con ese nombre y avisa en una frase, por texto como `**Claude:** <aviso>` y con `speak`: "Se ha desconectado <lost>; sigo con <nombre>." (sin `lost`: "Le escucho por <nombre>.")

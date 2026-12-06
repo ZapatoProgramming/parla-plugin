@@ -7,7 +7,7 @@ import { connectVoiceBridge, type OpenCodeVoiceBridge } from './bridge.js';
 import { spokenText } from './spoken-text.js';
 
 const ACTIVATION_PROMPT = [
-  'He activado el modo conversación de Claudoice en este chat.',
+  'He activado el modo conversación de Parla-Plugin en este chat.',
   'Responde de forma breve y directa, normalmente en 1–3 frases, salvo que pida más detalle.',
   'Usa el tono de JARVIS: sereno, competente, cortés y con ingenio discreto. Tráteme de usted.',
   'Puedo hablar o escribir en el mismo cuadro de entrada. El plugin convierte la voz en mensajes normales y lee tus respuestas al terminar.',
@@ -32,7 +32,7 @@ interface ActiveConversation {
 
 const tui: TuiPlugin = async (api, options) => {
   if (!api.slots || !api.ui.Prompt || !api.keymap) {
-    throw new Error('Claudoice requiere la API TUI de OpenCode 1.18.31 o posterior.');
+    throw new Error('Parla-Plugin requiere la API TUI de OpenCode 1.18.31 o posterior.');
   }
   const nodeBinary = typeof options?.nodeBinary === 'string' ? options.nodeBinary : 'node';
   const [editor, setEditor] = createSignal<Editor>();
@@ -40,9 +40,9 @@ const tui: TuiPlugin = async (api, options) => {
   let starting: AbortController | undefined;
   let pendingSubmit: { sessionID: string; complete: () => void; cancel: () => void } | undefined;
 
-  const notice = (message: string) => api.ui.toast({ title: 'Claudoice', message, variant: 'info' });
+  const notice = (message: string) => api.ui.toast({ title: 'Parla-Plugin', message, variant: 'info' });
   const report = (error: unknown) => {
-    if (!api.lifecycle.signal.aborted) api.ui.toast({ title: 'Claudoice', message: messageOf(error), variant: 'error' });
+    if (!api.lifecycle.signal.aborted) api.ui.toast({ title: 'Parla-Plugin', message: messageOf(error), variant: 'error' });
   };
   const currentSession = () => {
     const route = api.route.current;
@@ -234,7 +234,7 @@ const tui: TuiPlugin = async (api, options) => {
     });
   }
 
-  /** Sin micrófono elegido Claudoice no escucha: se pregunta en un diálogo, nunca por voz. */
+  /** Sin micrófono elegido Parla-Plugin no escucha: se pregunta en un diálogo, nunca por voz. */
   function chooseMicrophone(choice: MicrophoneChoice, signal: AbortSignal): Promise<string | undefined> {
     return new Promise((resolve) => {
       let done = false;
@@ -350,12 +350,12 @@ const tui: TuiPlugin = async (api, options) => {
   api.keymap.registerLayer({
     commands: [
       {
-        name: 'parla-plugin.toggle', title: 'Activar/desactivar conversación por voz', category: 'Claudoice',
+        name: 'parla-plugin.toggle', title: 'Activar/desactivar conversación por voz', category: 'Parla-Plugin',
         namespace: 'palette', slashName: 'parla-plugin', slashAliases: ['parla-plugin:converse'],
         run: () => { void toggle().catch(report); },
       },
       {
-        name: 'parla-plugin.stop', title: 'Terminar conversación por voz', category: 'Claudoice',
+        name: 'parla-plugin.stop', title: 'Terminar conversación por voz', category: 'Parla-Plugin',
         namespace: 'palette', slashName: 'parla-plugin-stop',
         run: () => { api.ui.dialog.clear(); void stop().then(() => notice('Modo conversación desactivado.')).catch(report); },
       },

@@ -86,7 +86,7 @@ export function parseAppConfig(env: Env): AppConfig {
     keepWarmMinutes: readEnv(env, 'PARLA_KEEP_WARM_MINUTES'),
   });
   if (!parsed.success) {
-    throw new VoiceError('CONFIG_INVALID', `Configuración inválida de Claudoice:\n${z.prettifyError(parsed.error)}`);
+    throw new VoiceError('CONFIG_INVALID', `Configuración inválida de Parla-Plugin:\n${z.prettifyError(parsed.error)}`);
   }
   const { cueSound, keepWarmMinutes, ...rest } = parsed.data;
   return {

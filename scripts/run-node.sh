@@ -24,8 +24,8 @@ for candidate in "$(command -v node 2>/dev/null)" /opt/homebrew/bin/node /usr/lo
 done
 
 if [ -n "$found" ]; then
-  echo "[claudoice] Claudoice necesita Node.js $MIN_MAJOR o superior y solo encontré $found. Escribe /parla-plugin:setup en Claude Code para actualizarlo." >&2
+  echo "[parla-plugin] Parla-Plugin necesita Node.js $MIN_MAJOR o superior y solo encontré $found. Escribe /parla-plugin:setup en Claude Code para actualizarlo." >&2
 else
-  echo "[claudoice] Claudoice necesita Node.js $MIN_MAJOR o superior y no lo encontré. Escribe /parla-plugin:setup en Claude Code para instalarlo." >&2
+  echo "[parla-plugin] Parla-Plugin necesita Node.js $MIN_MAJOR o superior y no lo encontré. Escribe /parla-plugin:setup en Claude Code para instalarlo." >&2
 fi
 exit 1
