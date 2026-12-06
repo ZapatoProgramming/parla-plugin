@@ -28,7 +28,7 @@ Claudoice solo funciona en macOS (micrófono con `avfoundation`, audio con `afpl
 sw_vers -productVersion
 sh "${CLAUDE_PLUGIN_ROOT}/server/run-node.sh" --version
 command -v brew ffmpeg whisper-server python3.12
-ls -lh ~/.cache/claudoice/ 2>/dev/null
+ls -lh ~/.cache/parla-plugin/ 2>/dev/null
 ls -la "$DATA" 2>/dev/null; grep -E '^(PARLA_|KOKORO_|F5TTS_|QWEN3TTS_|SAY_|WHISPER_)' "$DATA/.env" 2>/dev/null
 grep -c '^ELEVENLABS_API_KEY=.' "$DATA/.env" 2>/dev/null
 ```
@@ -69,13 +69,13 @@ Pide permiso **una vez**, con la lista de lo que vas a instalar y lo que ocupa. 
 brew install ffmpeg whisper-cpp   # + node, python@3.12, espeak-ng según lo que falte
 ```
 
-**Modelo de Whisper.** Ocupa 1,6 GB (large-v3-turbo), más el VAD de Silero (~1 MB), en `~/.cache/claudoice`. Tarda unos minutos: lánzalo en segundo plano y sigue con lo demás.
+**Modelo de Whisper.** Ocupa 1,6 GB (large-v3-turbo), más el VAD de Silero (~1 MB), en `~/.cache/parla-plugin`. Tarda unos minutos: lánzalo en segundo plano y sigue con lo demás.
 
 ```sh
 sh "${CLAUDE_PLUGIN_ROOT}/server/scripts/download-model.sh"
 ```
 
-En un Mac con poca memoria o disco, ofrece uno menor: `sh ".../download-model.sh" small` y, en `.env`, `WHISPER_MODEL=$HOME/.cache/claudoice/ggml-small.bin`.
+En un Mac con poca memoria o disco, ofrece uno menor: `sh ".../download-model.sh" small` y, en `.env`, `WHISPER_MODEL=$HOME/.cache/parla-plugin/ggml-small.bin`.
 
 **Según la voz:**
 

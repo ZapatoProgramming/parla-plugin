@@ -1,10 +1,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { MicrophoneMemory } from '../../core/microphone.js';
+import { CACHE_DIR } from '../shared/cache-dir.js';
 
 /** Junto a la reserva de voz: el micrófono es del equipo, no de un proyecto ni de una instalación del plugin. */
-export const DEFAULT_MICROPHONE_MEMORY_PATH = join(homedir(), '.cache', 'claudoice', 'microphone');
+export const DEFAULT_MICROPHONE_MEMORY_PATH = join(CACHE_DIR, 'microphone');
 
 /**
  * Recuerda el último micrófono elegido en un archivo de texto con su nombre. Es solo una recomendación:

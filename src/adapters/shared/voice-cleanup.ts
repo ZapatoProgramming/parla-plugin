@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, rm } from 'node:fs/promises';
-import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { VoiceError, messageOf } from '../../core/errors.js';
+import { CACHE_DIR } from './cache-dir.js';
 import { fileExists, scriptPath, setupHint } from './paths.js';
 import { ProcessFailedError, runProcess, type RunProcess } from './process.js';
 
@@ -13,7 +13,7 @@ import { ProcessFailedError, runProcess, type RunProcess } from './process.js';
 export const DENOISE_MODEL = scriptPath('rnnoise-sh.rnnn');
 
 /** Copias limpias de las voces de referencia. Se nombran por el contenido del original: si cambia, se genera otra. */
-export const DEFAULT_CLEAN_VOICES_DIR = join(homedir(), '.cache', 'claudoice', 'voices');
+export const DEFAULT_CLEAN_VOICES_DIR = join(CACHE_DIR, 'voices');
 
 /**
  * Un paso alto suave a 60 Hz quita el retumbe (aire o golpes en el micrófono) sin tocar los graves de la voz, y RNNoise

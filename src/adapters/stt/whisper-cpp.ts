@@ -1,17 +1,17 @@
-import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { VoiceError, throwIfAborted } from '../../core/errors.js';
 import type { SpeechToText } from '../../core/ports.js';
 import { defineProvider, readEnv } from '../registry.js';
+import { CACHE_DIR } from '../shared/cache-dir.js';
 import { fileChildRegistry } from '../shared/child-registry.js';
 import { LOCAL_HOST, launchLocalServer, type LaunchLocalServerDeps, type LocalServer } from '../shared/local-server.js';
 import { fileExists, setupHint } from '../shared/paths.js';
 import { replyErrorDetail, replyJson, residentServer } from '../shared/resident-server.js';
 
-export const DEFAULT_WHISPER_MODEL = join(homedir(), '.cache', 'claudoice', 'ggml-large-v3-turbo.bin');
+export const DEFAULT_WHISPER_MODEL = join(CACHE_DIR, 'ggml-large-v3-turbo.bin');
 /** Silero VAD: si el audio no tiene voz, Whisper no transcribe nada en lugar de inventar frases. */
-export const DEFAULT_WHISPER_VAD_MODEL = join(homedir(), '.cache', 'claudoice', 'ggml-silero-v6.2.0.bin');
+export const DEFAULT_WHISPER_VAD_MODEL = join(CACHE_DIR, 'ggml-silero-v6.2.0.bin');
 
 /** Cargar el modelo tarda unos segundos; la primera vez Metal además compila sus kernels. */
 export const WHISPER_STARTUP_TIMEOUT_MS = 120_000;

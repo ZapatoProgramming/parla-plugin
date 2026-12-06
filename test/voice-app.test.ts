@@ -14,7 +14,7 @@ describe('createVoiceApp', () => {
   const apps: VoiceApp[] = [];
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'claudoice-app-'));
+    dir = mkdtempSync(join(tmpdir(), 'parla-plugin-app-'));
   });
 
   afterEach(async () => {

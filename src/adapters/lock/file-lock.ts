@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync, unlinkSync } from 'node:fs';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import type { AcquireResult, LockOwner, SessionLock } from '../../core/ports.js';
+import { CACHE_DIR } from '../shared/cache-dir.js';
 import { processIsAlive } from '../shared/process.js';
 
-export const DEFAULT_LOCK_PATH = join(homedir(), '.cache', 'claudoice', 'voice.lock');
+export const DEFAULT_LOCK_PATH = join(CACHE_DIR, 'voice.lock');
 
 export interface FileLockConfig {
   readonly path?: string;

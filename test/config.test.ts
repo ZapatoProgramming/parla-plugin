@@ -9,7 +9,7 @@ describe('createDotEnv', () => {
   let dir: string;
   let path: string;
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'claudoice-env-'));
+    dir = await mkdtemp(join(tmpdir(), 'parla-plugin-env-'));
     path = join(dir, '.env');
   });
   afterEach(async () => {

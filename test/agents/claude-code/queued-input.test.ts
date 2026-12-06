@@ -23,7 +23,7 @@ const watch = (path = transcript) => {
 };
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'claudoice-queue-'));
+  dir = await mkdtemp(join(tmpdir(), 'parla-plugin-queue-'));
   transcript = join(dir, 'session.jsonl');
   await writeFile(transcript, line({ type: 'user', message: 'hola' }));
 });

@@ -1,12 +1,12 @@
 import { rmSync } from 'node:fs';
 import { chmod, mkdir, readdir, rm } from 'node:fs/promises';
 import { createConnection, createServer } from 'node:net';
-import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { parseChannelMessage, type ChannelMessage } from '../../core/channel.js';
+import { CACHE_DIR } from '../shared/cache-dir.js';
 import { processIsAlive } from '../shared/process.js';
 
-export const DEFAULT_CHANNELS_DIR = join(homedir(), '.cache', 'claudoice', 'channels');
+export const DEFAULT_CHANNELS_DIR = join(CACHE_DIR, 'channels');
 
 /** Lo que un hook espera como mucho al servidor: nunca debe retrasar la herramienta. */
 export const CHANNEL_TIMEOUT_MS = 300;

@@ -8,7 +8,7 @@ export async function withTempFile<T>(
   contents: Uint8Array | undefined,
   task: (path: string) => Promise<T>,
 ): Promise<T> {
-  const dir = await mkdtemp(join(tmpdir(), 'claudoice-'));
+  const dir = await mkdtemp(join(tmpdir(), 'parla-plugin-'));
   const path = join(dir, fileName);
   try {
     if (contents) await writeFile(path, contents);

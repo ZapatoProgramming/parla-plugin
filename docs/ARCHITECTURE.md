@@ -167,7 +167,7 @@ listen ─► ¿la voz sigue siendo de este chat? no → close
 
 ### Canal de pasos (Claude Code)
 
-Los hooks del host no pueden llamar al servidor MCP: son procesos aparte. Cada servidor de Claude Code escucha en un socket Unix (`~/.cache/claudoice/channels/<pid>.sock`, permisos 0600) y lo anuncia en `voice.lock` con la reserva. El hook lee la reserva y envía una línea JSON:
+Los hooks del host no pueden llamar al servidor MCP: son procesos aparte. Cada servidor de Claude Code escucha en un socket Unix (`~/.cache/parla-plugin/channels/<pid>.sock`, permisos 0600) y lo anuncia en `voice.lock` con la reserva. El hook lee la reserva y envía una línea JSON:
 
 ```
 PreToolUse (Bash, Agent) ─► narrate.mjs ─► {"type":"step","text":<description>} ─► cola: paso
@@ -213,7 +213,7 @@ sin end_voice ─► ninguna operación en max(PARLA_KEEP_WARM_MINUTES, 1 min) �
                  └─ la siguiente operación → resources.warmUp() en segundo plano
 ```
 
-`fileSessionLock` guarda `{id, pid, label, since}` en `~/.cache/claudoice/voice.lock`:
+`fileSessionLock` guarda `{id, pid, label, since}` en `~/.cache/parla-plugin/voice.lock`:
 
 - **Compartida entre hosts**: Claude Code y otro cliente usan la misma ruta; la etiqueta incluye el host y el proyecto.
 - **Creación exclusiva** (`wx`): dos chats no pueden reservarla a la vez.
@@ -244,7 +244,7 @@ release ───► SIGTERM (SIGKILL a los 3 s)
 - **Cancelar una frase no detiene el servidor**: solo deja de esperar; el modelo sigue cargado para la siguiente.
 - **Timeout de inferencia (60 s)**: si una frase no responde, el servidor se da por colgado, se detiene y la siguiente frase lanza uno nuevo.
 - **Si el proceso muere**, la siguiente frase lo relanza. Si no llega a arrancar, el error se devuelve y el siguiente uso lo reintenta.
-- **Sin huérfanos**: el adaptador mata `whisper-server` en el `exit` del servidor MCP (que `main.ts` provoca también con `SIGINT`, `SIGTERM`, `SIGHUP` y al cerrarse stdin). Para lo que eso no cubre (un `SIGKILL` al proceso MCP), cada `whisper-server` se anota en `~/.cache/claudoice/children/<pid>.json` con el PID de su dueño y una firma de su línea de comando (`whisper-server`, `--port N`). Al arrancar cualquier servidor MCP, y antes de lanzar otro modelo, se matan los registrados cuyo dueño ya no existe y cuya línea de comando coincide (así no se mata a un proceso que heredó el PID).
+- **Sin huérfanos**: el adaptador mata `whisper-server` en el `exit` del servidor MCP (que `main.ts` provoca también con `SIGINT`, `SIGTERM`, `SIGHUP` y al cerrarse stdin). Para lo que eso no cubre (un `SIGKILL` al proceso MCP), cada `whisper-server` se anota en `~/.cache/parla-plugin/children/<pid>.json` con el PID de su dueño y una firma de su línea de comando (`whisper-server`, `--port N`). Al arrancar cualquier servidor MCP, y antes de lanzar otro modelo, se matan los registrados cuyo dueño ya no existe y cuya línea de comando coincide (así no se mata a un proceso que heredó el PID).
 - Si el usuario cancela con Esc y nunca se llama a `end_voice`, el servidor se detiene tras `PARLA_KEEP_WARM_MINUTES` sin ninguna operación de voz (como mínimo 1 minuto, lo que tarda en cerrarse el micrófono), o antes si otro chat toma la voz. La siguiente operación vuelve a preparar STT y TTS a la vez.
 
 ### Kokoro residente (`adapters/tts/kokoro.ts`)
@@ -276,7 +276,7 @@ Clona la voz de un audio de referencia (por defecto `src/voices_references/ref_5
 
 ```
 warmUp / primera frase ─► ¿existen el audio y la transcripción de referencia? (CONFIG_INVALID si no)
-                           ├─► ffmpeg highpass + arnndn (RNNoise) → ~/.cache/claudoice/voices/<hash>.wav (si no existe ya)
+                           ├─► ffmpeg highpass + arnndn (RNNoise) → ~/.cache/parla-plugin/voices/<hash>.wav (si no existe ya)
                            └─► .venv/bin/python scripts/f5tts-server.py --port <libre> --ref-audio … --ref-text … --checkpoint … --seed …
                                 └─ carga modelo y vocoder, prepara la referencia con una frase de prueba y abre el puerto
 synthesize ─► POST /synthesize  {"text": "…"}  → audio/wav PCM16 mono 24 kHz

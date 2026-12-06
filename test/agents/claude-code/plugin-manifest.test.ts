@@ -1,6 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_LOCK_PATH } from '../../../src/adapters/lock/file-lock.js';
 import { claudeCodeAgent, opencodeAgent } from '../../../src/agents/profile.js';
 import { SERVER_NAME } from '../../../src/mcp/server.js';
 
@@ -48,6 +51,17 @@ describe('el plugin de Claude Code', () => {
       .filter((matcher): matcher is string => matcher?.startsWith('mcp__') ?? false);
     expect(matchers).not.toHaveLength(0);
     for (const matcher of matchers) expect(matcher.startsWith(claudeCodeAgent.toolPrefix)).toBe(true);
+  });
+
+  it('los hooks de narración solo arrancan Node si existe el cerrojo de voz que escribe el servidor', () => {
+    const commands = Object.values(hooks.hooks as Record<string, { hooks: { command: string }[] }[]>)
+      .flat()
+      .flatMap((entry) => entry.hooks.map((hook) => hook.command));
+    const locks = commands.flatMap((command) =>
+      [...command.matchAll(/\[ -f "\$HOME\/([^"]+)" \]/g)].map((match) => join(homedir(), match[1]!)),
+    );
+    expect(locks).not.toHaveLength(0);
+    for (const lock of locks) expect(lock).toBe(DEFAULT_LOCK_PATH);
   });
 });
 

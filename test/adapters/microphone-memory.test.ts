@@ -9,7 +9,7 @@ let dir: string;
 let path: string;
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'claudoice-mic-'));
+  dir = await mkdtemp(join(tmpdir(), 'parla-plugin-mic-'));
   path = join(dir, 'nested', 'microphone');
 });
 

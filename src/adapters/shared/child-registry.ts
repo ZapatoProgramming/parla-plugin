@@ -1,9 +1,9 @@
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { CACHE_DIR } from './cache-dir.js';
 import { processIsAlive, runProcess } from './process.js';
 
-export const DEFAULT_CHILDREN_DIR = join(homedir(), '.cache', 'claudoice', 'children');
+export const DEFAULT_CHILDREN_DIR = join(CACHE_DIR, 'children');
 
 export interface ChildRecord {
   readonly pid: number;

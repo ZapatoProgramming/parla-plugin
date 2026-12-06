@@ -40,7 +40,7 @@ Con el plugin de Claude Code, `/parla-plugin:setup` instala todo esto por ti: so
 
 Claudoice **no trae ninguna voz de referencia**: cada quien usa la suya. Graba 5–12 s de tu voz (una sola persona, sin música ni ruido), guárdala como `voices/ref_5s.wav` en la carpeta de datos (o `src/voices_references/` en el repo) y escribe en `ref_5s.txt` lo que dices, palabra por palabra. Solo puedes usar la voz de otra persona si te ha dado permiso.
 
-Antes de clonarla, Claudoice le quita el ruido de fondo (zumbidos, siseo, golpes de aire en el micrófono) con ffmpeg y RNNoise: si no, el modelo copia el ruido junto con la voz y lo repite en cada frase. Tu archivo no se toca; la copia limpia se guarda en `~/.cache/claudoice/voices/` y se rehace si cambias el audio. Para usarlo tal cual, pon `PARLA_CLEAN_REF_AUDIO=false`.
+Antes de clonarla, Claudoice le quita el ruido de fondo (zumbidos, siseo, golpes de aire en el micrófono) con ffmpeg y RNNoise: si no, el modelo copia el ruido junto con la voz y lo repite en cada frase. Tu archivo no se toca; la copia limpia se guarda en `~/.cache/parla-plugin/voices/` y se rehace si cambias el audio. Para usarlo tal cual, pon `PARLA_CLEAN_REF_AUDIO=false`.
 
 Los audios de referencia no se suben nunca a git: `.gitignore` los excluye y el plugin empaquetado no los incluye.
 
@@ -64,7 +64,7 @@ El plugin ya trae el servidor compilado, sin `npm install`. Tu configuración vi
 ```sh
 npm install
 npm run build
-npm run download-model        # ggml-large-v3-turbo (1,6 GB) y Silero VAD en ~/.cache/claudoice
+npm run download-model        # ggml-large-v3-turbo (1,6 GB) y Silero VAD en ~/.cache/parla-plugin
 cp .env.example .env          # y pon tu ELEVENLABS_API_KEY
 python3.12 -m venv .venv      # solo para kokoro o f5tts; luego .venv/bin/pip install kokoro soundfile (o f5-tts soundfile)
 ```
@@ -149,12 +149,12 @@ El `.env` está en `~/.claude/plugins/data/parla-plugin-parla-plugin/` con el pl
 | `PARLA_TTS` | `elevenlabs` | Proveedor de texto→voz (`elevenlabs`, `macos-say`, `kokoro`, `f5tts`, `qwen3tts`) |
 | `PARLA_LANGUAGE` | `es` | Idioma para el STT |
 | `PARLA_SILENCE_MS` | `2000` | Silencio que da por terminada tu frase |
-| `PARLA_MIC_DEVICE` | `ask` | `ask`: si hay varios micrófonos, Claude pregunta cuál usar al empezar cada conversación (recomienda el último elegido, que se recuerda en `~/.cache/claudoice/microphone`) y vuelve a preguntar si el elegido se desconecta. Para fijarlo sin preguntar, un dispositivo avfoundation: `:default` sigue al de Ajustes del Sistema; un nombre (`:Micrófono de MacBook Air`) o un índice (`:1`) lo fijan. Lista: `ffmpeg -f avfoundation -list_devices true -i ""` |
+| `PARLA_MIC_DEVICE` | `ask` | `ask`: si hay varios micrófonos, Claude pregunta cuál usar al empezar cada conversación (recomienda el último elegido, que se recuerda en `~/.cache/parla-plugin/microphone`) y vuelve a preguntar si el elegido se desconecta. Para fijarlo sin preguntar, un dispositivo avfoundation: `:default` sigue al de Ajustes del Sistema; un nombre (`:Micrófono de MacBook Air`) o un índice (`:1`) lo fijan. Lista: `ffmpeg -f avfoundation -list_devices true -i ""` |
 | `PARLA_CUE` | Tink.aiff | Sonido que indica que el micro ya escucha, o `none` |
 | `PARLA_KEEP_WARM_MINUTES` | `5` | Minutos que el modelo sigue cargado tras terminar la voz (`0` = descargarlo al momento). También se descarga tras ese tiempo sin usar la voz aunque no se haya terminado (mínimo 1 min). Si otro chat toma la voz, se descarga enseguida |
 | `WHISPER_SERVER_BIN` | `whisper-server` | Ejecutable de whisper.cpp que mantiene el modelo cargado |
-| `WHISPER_MODEL` | `~/.cache/claudoice/ggml-large-v3-turbo.bin` | Modelo ggml |
-| `WHISPER_VAD_MODEL` | `~/.cache/claudoice/ggml-silero-v6.2.0.bin` (si existe) | Modelo Silero VAD: descarta el audio sin voz antes de transcribirlo |
+| `WHISPER_MODEL` | `~/.cache/parla-plugin/ggml-large-v3-turbo.bin` | Modelo ggml |
+| `WHISPER_VAD_MODEL` | `~/.cache/parla-plugin/ggml-silero-v6.2.0.bin` (si existe) | Modelo Silero VAD: descarta el audio sin voz antes de transcribirlo |
 | `WHISPER_PROMPT` | — | Vocabulario de ayuda (nombres de tu proyecto) |
 | `ELEVENLABS_API_KEY` | — | Obligatoria con `elevenlabs` |
 | `ELEVENLABS_VOICE_ID` | `JBFqnCBsd6RMkjVDRZzb` | Voz |

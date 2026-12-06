@@ -11,7 +11,7 @@ afterEach(async () => {
 });
 
 async function tempDir(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'claudoice-children-'));
+  const dir = await mkdtemp(join(tmpdir(), 'parla-plugin-children-'));
   dirs.push(dir);
   return dir;
 }

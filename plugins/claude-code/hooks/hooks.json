@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -f \"$HOME/.cache/claudoice/voice.lock\" ] || exit 0; sh \"${CLAUDE_PLUGIN_ROOT}/server/run-node.sh\" \"${CLAUDE_PLUGIN_ROOT}/server/narrate.mjs\"",
+            "command": "[ -f \"$HOME/.cache/parla-plugin/voice.lock\" ] || exit 0; sh \"${CLAUDE_PLUGIN_ROOT}/server/run-node.sh\" \"${CLAUDE_PLUGIN_ROOT}/server/narrate.mjs\"",
             "timeout": 2
           }
         ]
@@ -37,7 +37,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -f \"$HOME/.cache/claudoice/voice.lock\" ] || exit 0; sh \"${CLAUDE_PLUGIN_ROOT}/server/run-node.sh\" \"${CLAUDE_PLUGIN_ROOT}/server/narrate.mjs\"",
+            "command": "[ -f \"$HOME/.cache/parla-plugin/voice.lock\" ] || exit 0; sh \"${CLAUDE_PLUGIN_ROOT}/server/run-node.sh\" \"${CLAUDE_PLUGIN_ROOT}/server/narrate.mjs\"",
             "timeout": 2
           }
         ]

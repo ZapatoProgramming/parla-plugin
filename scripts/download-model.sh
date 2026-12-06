@@ -1,10 +1,10 @@
 #!/bin/sh
-# Descarga a ~/.cache/claudoice un modelo ggml de Whisper y el modelo Silero VAD (reanuda descargas parciales).
+# Descarga a ~/.cache/parla-plugin un modelo ggml de Whisper y el modelo Silero VAD (reanuda descargas parciales).
 # Uso: sh scripts/download-model.sh [nombre]   (por defecto: large-v3-turbo)
 set -eu
 
 MODEL="${1:-large-v3-turbo}"
-DIR="${HOME}/.cache/claudoice"
+DIR="${HOME}/.cache/parla-plugin"
 VAD_FILE="ggml-silero-v6.2.0.bin"
 
 # Uso: download <archivo> <url>
