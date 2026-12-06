@@ -6,7 +6,7 @@ import { createConversationPrompt, createServerInstructions } from '../../src/co
 
 describe('conversación compartida entre agentes', () => {
   it('publica el módulo TUI con el contrato que carga OpenCode', () => {
-    expect(opencodeTui.id).toBe('claudoice.voice');
+    expect(opencodeTui.id).toBe('parla-plugin.voice');
     expect('server' in opencodeTui).toBe(false);
     expect(typeof opencodeTui.tui).toBe('function');
   });
@@ -76,7 +76,7 @@ describe('conversación compartida entre agentes', () => {
 
   it('usa los nombres publicados por OpenCode y conserva la personalidad y los avisos de trabajo', () => {
     const prompt = createConversationPrompt(opencodeAgent, 'Hábleme en inglés.');
-    expect(prompt).toContain('`listen` → `claudoice_listen`');
+    expect(prompt).toContain('`listen` → `parla-plugin_listen`');
     expect(prompt).toContain('JARVIS');
     expect(prompt).toContain('## Avisos de trabajo largo');
     expect(prompt).toContain('listenAfter: false');

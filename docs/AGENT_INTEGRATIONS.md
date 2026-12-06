@@ -7,7 +7,7 @@ Aquí «agente» es el host que ejecuta la conversación (Claude Code, OpenCode 
 | Integración | Entrada | Transcripciones visibles | Identidad de voz |
 |---|---|---|---|
 | Claude Code | Plugin, `/parla-plugin:converse`, MCP stdio | Hook `PostToolUse` | Una sesión por proceso del plugin |
-| OpenCode TUI | Plugin `./tui`, comandos `/claudoice` y `/claudoice:converse` | El plugin conserva el chat y lee las respuestas | Una sesión y un proceso de voz por `sessionID`; reserva global del dispositivo |
+| OpenCode TUI | Plugin `./tui`, comandos `/parla-plugin` y `/parla-plugin:converse` | El plugin conserva el chat y lee las respuestas | Una sesión y un proceso de voz por `sessionID`; reserva global del dispositivo |
 | OpenCode MCP | Perfil MCP `opencode` y prompt `converse` | El asistente las escribe | Una sesión por conexión MCP; sin aislamiento entre chats que compartan conexión |
 | MCP genérico | Herramientas y prompt `converse` | El asistente las escribe | Una sesión por conexión MCP |
 
@@ -60,9 +60,9 @@ El hook de Claude Code vive en `src/agents/claude-code/`.
 
 ### OpenCode TUI nativo
 
-`src/agents/opencode/tui.ts` implementa el módulo `{ id: 'claudoice.voice', tui }` que OpenCode carga desde el subpath `./tui` del paquete o desde el archivo compilado listado en `tui.json`. El TUI conserva el editor nativo y solo coordina el audio:
+`src/agents/opencode/tui.ts` implementa el módulo `{ id: 'parla-plugin.voice', tui }` que OpenCode carga desde el subpath `./tui` del paquete o desde el archivo compilado listado en `tui.json`. El TUI conserva el editor nativo y solo coordina el audio:
 
-- `/claudoice` y `/claudoice:converse` activan el modo en la sesión actual; `/claudoice-stop` lo detiene.
+- `/parla-plugin` y `/parla-plugin:converse` activan el modo en la sesión actual; `/parla-plugin-stop` lo detiene.
 - `connectVoiceBridge` lanza un servidor MCP privado por conversación, con `CLAUDOICE_PROJECT_DIR` y `CLAUDOICE_AGENT=opencode` propios.
 - `createNativeConversation` cambia entre `voice` y `text`, cancela una escucha cuando aparece un borrador y convierte cada transcripción en un envío normal del editor.
 - Los eventos `session.status`, `message.updated`, `session.error` y `session.deleted` mantienen el ciclo de escucha, lectura y limpieza.

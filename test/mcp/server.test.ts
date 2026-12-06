@@ -90,7 +90,7 @@ describe('createVoiceServer', () => {
     const content = prompt.messages[0]!.content;
     expect(content.type).toBe('text');
     if (content.type !== 'text') throw new Error('Se esperaba un prompt de texto');
-    expect(content.text).toContain('claudoice_listen');
+    expect(content.text).toContain('parla-plugin_listen');
     expect(content.text).toContain('Responda en inglés.');
     expect(content.text).toContain('**Tú:**');
     expect(content.text).not.toContain('**Claude:**');

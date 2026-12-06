@@ -106,7 +106,7 @@ La primera vez, macOS pedirá permiso de micrófono para tu app de terminal.
 Después de completar la instalación y compilar Claudoice, registra el servidor desde el proyecto donde vas a usarlo:
 
 ```sh
-opencode mcp add claudoice \
+opencode mcp add parla-plugin \
   --env CLAUDOICE_AGENT=opencode \
   -- node /ruta/a/Claudoice/dist/main.js
 ```
@@ -115,9 +115,9 @@ Sustituye `/ruta/a/Claudoice` por la carpeta de esta instalación. Si `node` no 
 
 Configura STT/TTS en el `.env` de esa carpeta, o mediante las variables de entorno del servidor. El `.env` no se busca en el proyecto desde el que abres OpenCode. Las variables ya definidas tienen prioridad.
 
-Para una escucha de hasta 100 segundos y preguntas con varios intentos, aumenta el `timeout` del servidor a `900000` milisegundos en `opencode.json`. Si no quieres aprobar las herramientas de voz en cada vuelta, permite también `claudoice_start_voice`, `claudoice_end_voice`, `claudoice_listen`, `claudoice_speak` y `claudoice_ask` en la sección `permission`.
+Para una escucha de hasta 100 segundos y preguntas con varios intentos, aumenta el `timeout` del servidor a `900000` milisegundos en `opencode.json`. Si no quieres aprobar las herramientas de voz en cada vuelta, permite también `parla-plugin_start_voice`, `parla-plugin_end_voice`, `parla-plugin_listen`, `parla-plugin_speak` y `parla-plugin_ask` en la sección `permission`.
 
-Cierra y vuelve a abrir OpenCode después de registrar el servidor o recompilar Claudoice. En el chat escribe **`/claudoice:converse`**. OpenCode publica el prompt MCP `converse` con el nombre del servidor como prefijo.
+Cierra y vuelve a abrir OpenCode después de registrar el servidor o recompilar Claudoice. En el chat escribe **`/parla-plugin:converse`**. OpenCode publica el prompt MCP `converse` con el nombre del servidor como prefijo.
 
 `timeout` está en milisegundos; los permisos del resto de herramientas siguen la configuración del proyecto.
 
@@ -131,7 +131,7 @@ Después de `npm run build`, instala el plugin local desde el proyecto donde vas
 opencode plugin /ruta/a/Claudoice
 ```
 
-OpenCode detecta la exportación `./tui` del paquete y guarda el plugin en `.opencode/tui.json`. Sustituye `/ruta/a/Claudoice` por la carpeta de esta instalación. Si OpenCode no encuentra Node en su propio `PATH`, añade `nodeBinary` a la entrada generada. Reinicia OpenCode después de instalar o recompilar. En el chat, `/claudoice` o `/claudoice:converse` activa y desactiva el modo; `/claudoice-stop` lo termina explícitamente. El servidor MCP del apartado anterior sigue disponible para hosts que no admitan plugins TUI.
+OpenCode detecta la exportación `./tui` del paquete y guarda el plugin en `.opencode/tui.json`. Sustituye `/ruta/a/Claudoice` por la carpeta de esta instalación. Si OpenCode no encuentra Node en su propio `PATH`, añade `nodeBinary` a la entrada generada. Reinicia OpenCode después de instalar o recompilar. En el chat, `/claudoice` o `/parla-plugin:converse` activa y desactiva el modo; `/claudoice-stop` lo termina explícitamente. El servidor MCP del apartado anterior sigue disponible para hosts que no admitan plugins TUI.
 
 ### Escribir y hablar
 

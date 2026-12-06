@@ -19,7 +19,7 @@ export interface OpenCodeVoiceBridge extends NativeVoice {
 
 /** Un proceso privado por conversación nativa: no usa el MCP compartido del proyecto. */
 export async function connectVoiceBridge(directory: string, nodeBinary = 'node', signal?: AbortSignal): Promise<OpenCodeVoiceBridge> {
-  const client = new Client({ name: 'claudoice-opencode-tui', version: '0.1.0' });
+  const client = new Client({ name: 'parla-plugin-opencode-tui', version: '0.1.0' });
   const transport = new StdioClientTransport({
     command: nodeBinary,
     args: [fileURLToPath(new URL('../../main.js', import.meta.url))],

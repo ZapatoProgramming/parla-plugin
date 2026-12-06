@@ -46,7 +46,7 @@ export const opencodeAgent: AgentProfile = {
   id: 'opencode',
   displayName: 'OpenCode',
   assistantLabel: 'Asistente',
-  toolPrefix: 'claudoice_',
+  toolPrefix: 'parla-plugin_',
   transcriptDisplay: 'assistant',
 };
 

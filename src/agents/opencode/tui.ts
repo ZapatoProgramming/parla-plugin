@@ -265,7 +265,7 @@ const tui: TuiPlugin = async (api, options) => {
   async function toggle() {
     api.ui.dialog.clear();
     const input = editor();
-    if (/^\/claudoice(?::converse|-stop)?\s*$/.test(input?.ref.current.input ?? '')) input?.ref.reset();
+    if (/^\/parla-plugin(?::converse|-stop)?\s*$/.test(input?.ref.current.input ?? '')) input?.ref.reset();
     if (active() || starting) {
       await stop();
       notice('Modo conversación desactivado.');
@@ -307,7 +307,7 @@ const tui: TuiPlugin = async (api, options) => {
         const selected = name ? await bridge.selectMicrophone(name) : undefined;
         if (selected?.status !== 'ok') {
           await bridge.end();
-          if (name) notice(`${name} ya no está conectado. Vuelva a activar /claudoice para elegir otro.`);
+          if (name) notice(`${name} ya no está conectado. Vuelva a activar /parla-plugin para elegir otro.`);
           return;
         }
       }
@@ -318,7 +318,7 @@ const tui: TuiPlugin = async (api, options) => {
         voice: bridge,
         sendText: (text) => sendText(id, text),
         onError: report,
-        onPaused: () => notice('Otra conversación tomó la voz. Use /claudoice para retomarla.'),
+        onPaused: () => notice('Otra conversación tomó la voz. Use /parla-plugin para retomarla.'),
         chooseMicrophone,
       });
       conversation.submitted();
@@ -337,7 +337,7 @@ const tui: TuiPlugin = async (api, options) => {
         }
       });
       await sendText(id, ACTIVATION_PROMPT);
-      notice('Modo conversación activo. Escribir pausa el micro; /claudoice lo desactiva.');
+      notice('Modo conversación activo. Escribir pausa el micro; /parla-plugin lo desactiva.');
     } catch (error) {
       if (!signal.aborted) report(error);
       if (handedOff) await stop();
@@ -350,13 +350,13 @@ const tui: TuiPlugin = async (api, options) => {
   api.keymap.registerLayer({
     commands: [
       {
-        name: 'claudoice.toggle', title: 'Activar/desactivar conversación por voz', category: 'Claudoice',
-        namespace: 'palette', slashName: 'claudoice', slashAliases: ['claudoice:converse'],
+        name: 'parla-plugin.toggle', title: 'Activar/desactivar conversación por voz', category: 'Claudoice',
+        namespace: 'palette', slashName: 'parla-plugin', slashAliases: ['parla-plugin:converse'],
         run: () => { void toggle().catch(report); },
       },
       {
-        name: 'claudoice.stop', title: 'Terminar conversación por voz', category: 'Claudoice',
-        namespace: 'palette', slashName: 'claudoice-stop',
+        name: 'parla-plugin.stop', title: 'Terminar conversación por voz', category: 'Claudoice',
+        namespace: 'palette', slashName: 'parla-plugin-stop',
         run: () => { api.ui.dialog.clear(); void stop().then(() => notice('Modo conversación desactivado.')).catch(report); },
       },
     ],
@@ -368,4 +368,4 @@ const tui: TuiPlugin = async (api, options) => {
   });
 };
 
-export default { id: 'claudoice.voice', tui } satisfies TuiPluginModule;
+export default { id: 'parla-plugin.voice', tui } satisfies TuiPluginModule;

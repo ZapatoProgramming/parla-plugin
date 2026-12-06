@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { claudeCodeAgent } from '../../../src/agents/profile.js';
+import { claudeCodeAgent, opencodeAgent } from '../../../src/agents/profile.js';
 import { SERVER_NAME } from '../../../src/mcp/server.js';
 
 /**
@@ -48,5 +48,11 @@ describe('el plugin de Claude Code', () => {
       .filter((matcher): matcher is string => matcher?.startsWith('mcp__') ?? false);
     expect(matchers).not.toHaveLength(0);
     for (const matcher of matchers) expect(matcher.startsWith(claudeCodeAgent.toolPrefix)).toBe(true);
+  });
+});
+
+describe('el servidor MCP en OpenCode', () => {
+  it('se registra con el nombre del servidor, que OpenCode antepone a sus herramientas', () => {
+    expect(opencodeAgent.toolPrefix).toBe(`${SERVER_NAME}_`);
   });
 });
