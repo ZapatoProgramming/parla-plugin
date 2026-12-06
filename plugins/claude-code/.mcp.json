@@ -4,8 +4,8 @@
       "command": "sh",
       "args": ["${CLAUDE_PLUGIN_ROOT}/server/run-node.sh", "${CLAUDE_PLUGIN_ROOT}/server/parla-plugin.mjs"],
       "env": {
-        "CLAUDOICE_AGENT": "claude-code",
-        "CLAUDOICE_DATA_DIR": "${CLAUDE_PLUGIN_DATA}"
+        "PARLA_AGENT": "claude-code",
+        "PARLA_DATA_DIR": "${CLAUDE_PLUGIN_DATA}"
       }
     }
   }

@@ -96,7 +96,7 @@ describe('f5ttsTts', () => {
     expect(launch).toHaveBeenCalledWith(expect.objectContaining({ refAudio: '/cache/limpia-de-ref.wav' }));
   });
 
-  it('con CLAUDOICE_CLEAN_REF_AUDIO=false clona el audio tal cual', async () => {
+  it('con PARLA_CLEAN_REF_AUDIO=false clona el audio tal cual', async () => {
     const { tts, launch, cleanVoice } = setup({ cleanRefAudio: false });
 
     await tts.warmUp!();

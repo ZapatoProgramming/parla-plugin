@@ -36,7 +36,7 @@ describe('readPackageVersion', () => {
 });
 
 describe('resolveDataLayout', () => {
-  it('sin CLAUDOICE_DATA_DIR usa el layout del repo', () => {
+  it('sin PARLA_DATA_DIR usa el layout del repo', () => {
     expect(resolveDataLayout({}, '/repo')).toEqual({
       plugin: false,
       root: '/repo',
@@ -46,9 +46,9 @@ describe('resolveDataLayout', () => {
     });
   });
 
-  it('con CLAUDOICE_DATA_DIR guarda .env, .venv y voces en esa carpeta', () => {
+  it('con PARLA_DATA_DIR guarda .env, .venv y voces en esa carpeta', () => {
     const data = '/Users/u/.claude/plugins/data/parla-plugin-parla-plugin';
-    expect(resolveDataLayout({ CLAUDOICE_DATA_DIR: data }, '/cache/server')).toEqual({
+    expect(resolveDataLayout({ PARLA_DATA_DIR: data }, '/cache/server')).toEqual({
       plugin: true,
       root: data,
       envFile: join(data, '.env'),
@@ -58,8 +58,8 @@ describe('resolveDataLayout', () => {
   });
 
   it('ignora una variable vacía o que el host no sustituyó', () => {
-    expect(resolveDataLayout({ CLAUDOICE_DATA_DIR: '  ' }, '/repo').root).toBe('/repo');
-    expect(resolveDataLayout({ CLAUDOICE_DATA_DIR: '${CLAUDE_PLUGIN_DATA}' }, '/repo').plugin).toBe(false);
+    expect(resolveDataLayout({ PARLA_DATA_DIR: '  ' }, '/repo').root).toBe('/repo');
+    expect(resolveDataLayout({ PARLA_DATA_DIR: '${CLAUDE_PLUGIN_DATA}' }, '/repo').plugin).toBe(false);
   });
 });
 
@@ -67,7 +67,7 @@ describe('setupHint', () => {
   const repoFix = 'Descárgalo con: npm run download-model';
 
   it('en el plugin remite a /parla-plugin:setup, porque no hay repo ni npm', () => {
-    const plugin = resolveDataLayout({ CLAUDOICE_DATA_DIR: '/data' }, '/cache/server');
+    const plugin = resolveDataLayout({ PARLA_DATA_DIR: '/data' }, '/cache/server');
     expect(setupHint('descargarlo', repoFix, plugin)).toBe('Escribe /parla-plugin:setup para descargarlo');
   });
 

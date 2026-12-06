@@ -26,8 +26,8 @@ export async function connectVoiceBridge(directory: string, nodeBinary = 'node',
     cwd: directory,
     env: {
       ...Object.fromEntries(Object.entries(process.env).filter((entry): entry is [string, string] => entry[1] !== undefined)),
-      CLAUDOICE_AGENT: 'opencode',
-      CLAUDOICE_PROJECT_DIR: directory,
+      PARLA_AGENT: 'opencode',
+      PARLA_PROJECT_DIR: directory,
     },
     stderr: 'pipe',
   });

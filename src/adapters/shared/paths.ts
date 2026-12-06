@@ -38,7 +38,7 @@ export const PACKAGE_VERSION = readPackageVersion(PACKAGE_ROOT);
 
 /** Dónde viven los datos del usuario: lo que no se puede perder al actualizar el código. */
 export interface DataLayout {
-  /** Los datos son los del plugin de Claude Code (CLAUDOICE_DATA_DIR), no los del repo. */
+  /** Los datos son los del plugin de Claude Code (PARLA_DATA_DIR), no los del repo. */
   readonly plugin: boolean;
   readonly root: string;
   readonly envFile: string;
@@ -49,11 +49,11 @@ export interface DataLayout {
 }
 
 /**
- * El plugin de Claude Code pasa en CLAUDOICE_DATA_DIR su carpeta persistente (${CLAUDE_PLUGIN_DATA}): la del plugin
+ * El plugin de Claude Code pasa en PARLA_DATA_DIR su carpeta persistente (${CLAUDE_PLUGIN_DATA}): la del plugin
  * se sustituye en cada actualización. Sin esa variable, como al trabajar en el repo, todo sigue en la raíz del paquete.
  */
 export function resolveDataLayout(env: Env, packageRoot: string): DataLayout {
-  const dataDir = readEnv(env, 'CLAUDOICE_DATA_DIR');
+  const dataDir = readEnv(env, 'PARLA_DATA_DIR');
   // Un host que no sustituye ${CLAUDE_PLUGIN_DATA} lo pasa tal cual: mejor el layout del repo que una carpeta con ese nombre.
   if (dataDir && !dataDir.includes('${')) {
     const root = resolve(dataDir);

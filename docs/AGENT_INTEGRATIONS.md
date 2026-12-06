@@ -42,11 +42,11 @@ El plugin TUI nativo usa `VoiceSession` a través de un proceso MCP privado por 
 
 `src/agents/hosts.ts` define `AgentHost`: el perfil más lo que el host aporta y necesita Node, como `typedInput` (Claude Code anota en un transcript lo que escribe el usuario). La entrada decide por lo que el host declara, nunca por su id.
 
-`CLAUDOICE_AGENT` selecciona `generic`, `claude-code` u `opencode`. El plugin de Claude Code fija su perfil en `plugins/claude-code/.mcp.json`, junto con `CLAUDOICE_DATA_DIR` (su carpeta de datos persistente, de donde lee `.env`, `.venv` y `voices/`); arrancar `dist/main.js` directamente usa `generic` por defecto. El perfil de OpenCode presupone que la entrada MCP se llama `claudoice`, de donde sale el prefijo `claudoice_`.
+`PARLA_AGENT` selecciona `generic`, `claude-code` u `opencode`. El plugin de Claude Code fija su perfil en `plugins/claude-code/.mcp.json`, junto con `PARLA_DATA_DIR` (su carpeta de datos persistente, de donde lee `.env`, `.venv` y `voices/`); arrancar `dist/main.js` directamente usa `generic` por defecto. El perfil de OpenCode presupone que la entrada MCP se llama `claudoice`, de donde sale el prefijo `claudoice_`.
 
 La API acepta también un `AgentProfile` propio, sin modificar el núcleo. `resolveAgentContext(env, cwd, hosts)` admite hosts propios además de `builtinHosts`; para seleccionarlo desde la CLI incluida hay que añadirlo a `builtinHosts`. Integrar un agente nuevo es añadir un perfil y su `AgentHost`: ni la entrada ni el núcleo cambian.
 
-`CLAUDOICE_PROJECT_DIR` tiene prioridad sobre la variable específica del host y el cwd. Las reservas mantienen la misma ruta global y muestran etiquetas como `Claude Code · proyecto` u `OpenCode · proyecto`.
+`PARLA_PROJECT_DIR` tiene prioridad sobre la variable específica del host y el cwd. Las reservas mantienen la misma ruta global y muestran etiquetas como `Claude Code · proyecto` u `OpenCode · proyecto`.
 
 ### Un único flujo de conversación
 
@@ -63,7 +63,7 @@ El hook de Claude Code vive en `src/agents/claude-code/`.
 `src/agents/opencode/tui.ts` implementa el módulo `{ id: 'parla-plugin.voice', tui }` que OpenCode carga desde el subpath `./tui` del paquete o desde el archivo compilado listado en `tui.json`. El TUI conserva el editor nativo y solo coordina el audio:
 
 - `/parla-plugin` y `/parla-plugin:converse` activan el modo en la sesión actual; `/parla-plugin-stop` lo detiene.
-- `connectVoiceBridge` lanza un servidor MCP privado por conversación, con `CLAUDOICE_PROJECT_DIR` y `CLAUDOICE_AGENT=opencode` propios.
+- `connectVoiceBridge` lanza un servidor MCP privado por conversación, con `PARLA_PROJECT_DIR` y `PARLA_AGENT=opencode` propios.
 - `createNativeConversation` cambia entre `voice` y `text`, cancela una escucha cuando aparece un borrador y convierte cada transcripción en un envío normal del editor.
 - Los eventos `session.status`, `message.updated`, `session.error` y `session.deleted` mantienen el ciclo de escucha, lectura y limpieza.
 

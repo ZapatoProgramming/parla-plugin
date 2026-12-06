@@ -10,7 +10,7 @@ import { createVoiceApp } from './voice-app.js';
 
 /** Entrada MCP por stdio: une la voz montada, el host que la usa y el ciclo de vida del proceso. */
 async function main(): Promise<void> {
-  // El .env puede fijar el host (CLAUDOICE_AGENT): se aplica antes de saber quién pide la voz.
+  // El .env puede fijar el host (PARLA_AGENT): se aplica antes de saber quién pide la voz.
   const dotEnv = createDotEnv();
   dotEnv.refresh();
   const agent = resolveAgentContext(process.env, process.cwd());

@@ -12,7 +12,7 @@ describe('contexto del agente', () => {
 
   it('el adaptador de Claude Code sigue leyendo su directorio de proyecto', () => {
     const context = resolveAgentContext(
-      { CLAUDOICE_AGENT: 'claude-code', CLAUDE_PROJECT_DIR: '/repos/claude' },
+      { PARLA_AGENT: 'claude-code', CLAUDE_PROJECT_DIR: '/repos/claude' },
       '/plugin/cache',
     );
     expect(context.projectDirectory).toBe('/repos/claude');
@@ -21,7 +21,7 @@ describe('contexto del agente', () => {
 
   it('OpenCode usa el cwd del host, no la variable de Claude Code', () => {
     const context = resolveAgentContext(
-      { CLAUDOICE_AGENT: 'opencode', CLAUDE_PROJECT_DIR: '/repos/claude' },
+      { PARLA_AGENT: 'opencode', CLAUDE_PROJECT_DIR: '/repos/claude' },
       '/repos/opencode',
     );
     expect(context.projectDirectory).toBe('/repos/opencode');
@@ -31,7 +31,7 @@ describe('contexto del agente', () => {
   it('el directorio explícito de Claudoice tiene prioridad en cualquier host', () => {
     for (const agent of ['generic', 'claude-code', 'opencode']) {
       const context = resolveAgentContext(
-        { CLAUDOICE_AGENT: agent, CLAUDOICE_PROJECT_DIR: ' /repos/elegido ', CLAUDE_PROJECT_DIR: '/repos/claude' },
+        { PARLA_AGENT: agent, PARLA_PROJECT_DIR: ' /repos/elegido ', CLAUDE_PROJECT_DIR: '/repos/claude' },
         '/cwd',
       );
       expect(context.projectDirectory).toBe('/repos/elegido');
@@ -39,16 +39,16 @@ describe('contexto del agente', () => {
   });
 
   it('ignora variables vacías y rechaza agentes desconocidos con un error de configuración', () => {
-    expect(resolveAgentContext({ CLAUDOICE_AGENT: ' ', CLAUDOICE_PROJECT_DIR: '' }, '/cwd').profile.id).toBe('generic');
-    expect(() => resolveAgentContext({ CLAUDOICE_AGENT: 'typo' }, '/cwd')).toThrow(
-      expect.objectContaining({ code: 'CONFIG_INVALID', message: expect.stringContaining('CLAUDOICE_AGENT') }),
+    expect(resolveAgentContext({ PARLA_AGENT: ' ', PARLA_PROJECT_DIR: '' }, '/cwd').profile.id).toBe('generic');
+    expect(() => resolveAgentContext({ PARLA_AGENT: 'typo' }, '/cwd')).toThrow(
+      expect.objectContaining({ code: 'CONFIG_INVALID', message: expect.stringContaining('PARLA_AGENT') }),
     );
   });
 
   it('Claude Code avisa de lo que escribe el usuario; los hosts sin transcript no', () => {
-    expect(resolveAgentContext({ CLAUDOICE_AGENT: 'claude-code' }, '/cwd').host.typedInput).toBeTypeOf('function');
+    expect(resolveAgentContext({ PARLA_AGENT: 'claude-code' }, '/cwd').host.typedInput).toBeTypeOf('function');
     for (const agent of ['generic', 'opencode']) {
-      expect(resolveAgentContext({ CLAUDOICE_AGENT: agent }, '/cwd').host.typedInput).toBeUndefined();
+      expect(resolveAgentContext({ PARLA_AGENT: agent }, '/cwd').host.typedInput).toBeUndefined();
     }
   });
 
@@ -56,11 +56,11 @@ describe('contexto del agente', () => {
     const mine: AgentHost = {
       profile: { id: 'mi-agente', displayName: 'Mi agente', assistantLabel: 'Asistente', toolPrefix: 'voz_', transcriptDisplay: 'assistant' },
     };
-    const context = resolveAgentContext({ CLAUDOICE_AGENT: 'mi-agente' }, '/repos/proyecto', [...builtinHosts, mine]);
+    const context = resolveAgentContext({ PARLA_AGENT: 'mi-agente' }, '/repos/proyecto', [...builtinHosts, mine]);
     expect(context.host).toBe(mine);
     expect(context.profile).toBe(mine.profile);
     expect(context.label).toBe('Mi agente · proyecto');
-    expect(() => resolveAgentContext({ CLAUDOICE_AGENT: 'otro' }, '/cwd', [...builtinHosts, mine])).toThrow(
+    expect(() => resolveAgentContext({ PARLA_AGENT: 'otro' }, '/cwd', [...builtinHosts, mine])).toThrow(
       expect.objectContaining({ message: expect.stringContaining('mi-agente') }),
     );
   });

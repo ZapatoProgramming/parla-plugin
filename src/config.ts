@@ -63,27 +63,27 @@ const appConfigSchema = z.object({
   silenceMs: z.coerce
     .number()
     .int()
-    .min(300, 'CLAUDOICE_SILENCE_MS debe ser al menos 300')
-    .max(10_000, 'CLAUDOICE_SILENCE_MS debe ser como mucho 10000')
+    .min(300, 'PARLA_SILENCE_MS debe ser al menos 300')
+    .max(10_000, 'PARLA_SILENCE_MS debe ser como mucho 10000')
     .default(2_000),
   micDevice: z.string().default(ASK_MIC_DEVICE),
   cueSound: z.string().default(MACOS_TINK),
   keepWarmMinutes: z.coerce
     .number()
-    .min(0, 'CLAUDOICE_KEEP_WARM_MINUTES debe ser 0 o más')
-    .max(120, 'CLAUDOICE_KEEP_WARM_MINUTES debe ser como mucho 120')
+    .min(0, 'PARLA_KEEP_WARM_MINUTES debe ser 0 o más')
+    .max(120, 'PARLA_KEEP_WARM_MINUTES debe ser como mucho 120')
     .default(5),
 });
 
 export function parseAppConfig(env: Env): AppConfig {
   const parsed = appConfigSchema.safeParse({
-    stt: readEnv(env, 'CLAUDOICE_STT'),
-    tts: readEnv(env, 'CLAUDOICE_TTS'),
-    language: readEnv(env, 'CLAUDOICE_LANGUAGE'),
-    silenceMs: readEnv(env, 'CLAUDOICE_SILENCE_MS'),
-    micDevice: readEnv(env, 'CLAUDOICE_MIC_DEVICE'),
-    cueSound: readEnv(env, 'CLAUDOICE_CUE'),
-    keepWarmMinutes: readEnv(env, 'CLAUDOICE_KEEP_WARM_MINUTES'),
+    stt: readEnv(env, 'PARLA_STT'),
+    tts: readEnv(env, 'PARLA_TTS'),
+    language: readEnv(env, 'PARLA_LANGUAGE'),
+    silenceMs: readEnv(env, 'PARLA_SILENCE_MS'),
+    micDevice: readEnv(env, 'PARLA_MIC_DEVICE'),
+    cueSound: readEnv(env, 'PARLA_CUE'),
+    keepWarmMinutes: readEnv(env, 'PARLA_KEEP_WARM_MINUTES'),
   });
   if (!parsed.success) {
     throw new VoiceError('CONFIG_INVALID', `Configuración inválida de Claudoice:\n${z.prettifyError(parsed.error)}`);

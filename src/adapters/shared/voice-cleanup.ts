@@ -71,7 +71,7 @@ export async function cleanVoiceReference(audio: string, deps: CleanVoiceReferen
     }
     throw new VoiceError(
       'CONFIG_INVALID',
-      `No pude limpiar el ruido del audio de referencia ${source} (${messageOf(error).trim()}). Usa un audio válido o pon CLAUDOICE_CLEAN_REF_AUDIO=false para usarlo tal cual.`,
+      `No pude limpiar el ruido del audio de referencia ${source} (${messageOf(error).trim()}). Usa un audio válido o pon PARLA_CLEAN_REF_AUDIO=false para usarlo tal cual.`,
       { cause: error },
     );
   }

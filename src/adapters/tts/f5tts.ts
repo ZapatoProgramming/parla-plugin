@@ -31,7 +31,7 @@ export const f5ttsConfigSchema = z.object({
   /** Archivo de texto con la transcripción exacta de `refAudio`. */
   refText: z.string().min(1).default(DEFAULT_F5TTS_REF_TEXT),
   /** Quitar el ruido de fondo de `refAudio` antes de clonarla, para que no se clone con la voz. */
-  cleanRefAudio: z.stringbool({ error: 'CLAUDOICE_CLEAN_REF_AUDIO debe ser true o false' }).default(true),
+  cleanRefAudio: z.stringbool({ error: 'PARLA_CLEAN_REF_AUDIO debe ser true o false' }).default(true),
   /** Arquitectura del checkpoint (un config de f5_tts/configs). F5-Spanish usa F5TTS_Base. */
   model: z.string().min(1).default('F5TTS_Base'),
   /** Ruta local o hf://usuario/repo/archivo. */
@@ -125,7 +125,7 @@ export const f5tts = defineProvider({
     python: readEnv(env, 'F5TTS_PYTHON'),
     refAudio: readEnv(env, 'F5TTS_REF_AUDIO'),
     refText: readEnv(env, 'F5TTS_REF_TEXT'),
-    cleanRefAudio: readEnv(env, 'CLAUDOICE_CLEAN_REF_AUDIO'),
+    cleanRefAudio: readEnv(env, 'PARLA_CLEAN_REF_AUDIO'),
     model: readEnv(env, 'F5TTS_MODEL'),
     checkpoint: readEnv(env, 'F5TTS_CHECKPOINT'),
     vocab: readEnv(env, 'F5TTS_VOCAB'),

@@ -1,4 +1,4 @@
-/** CLAUDOICE_MIC_DEVICE=ask: el usuario elige el micrófono al empezar cada conversación por voz. */
+/** PARLA_MIC_DEVICE=ask: el usuario elige el micrófono al empezar cada conversación por voz. */
 export const ASK_MIC_DEVICE = 'ask';
 
 /** Lo que hay que preguntar al usuario: qué micrófonos hay conectados y, tras una desconexión, cuál se fue. */

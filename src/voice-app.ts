@@ -122,7 +122,7 @@ export function createVoiceApp(options: VoiceAppOptions): VoiceApp {
       inputResources: [stt],
       releaseDelayMs: config.keepWarmMs,
       // Si la conversación se abandona sin `end` (Esc), el modelo se descarga igualmente. Nunca antes de que caduque
-      // el micrófono: con CLAUDOICE_KEEP_WARM_MINUTES=0 se recargaría entre una frase y la siguiente.
+      // el micrófono: con PARLA_KEEP_WARM_MINUTES=0 se recargaría entre una frase y la siguiente.
       idleReleaseMs: Math.max(config.keepWarmMs, DEFAULT_IDLE_TIMEOUT_MS),
       microphone,
     });

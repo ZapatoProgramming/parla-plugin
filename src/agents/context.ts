@@ -16,10 +16,10 @@ export function resolveAgentContext(
   hosts: readonly AgentHost[] = builtinHosts,
 ): AgentContext {
   const read = (key: string) => env[key]?.trim() || undefined;
-  const host = resolveAgentHost(read('CLAUDOICE_AGENT') ?? 'generic', hosts);
+  const host = resolveAgentHost(read('PARLA_AGENT') ?? 'generic', hosts);
   const { profile } = host;
   const projectDirectory =
-    read('CLAUDOICE_PROJECT_DIR') ??
+    read('PARLA_PROJECT_DIR') ??
     (profile.projectDirectoryEnv ? read(profile.projectDirectoryEnv) : undefined) ??
     cwd;
   return {

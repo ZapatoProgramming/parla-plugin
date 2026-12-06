@@ -4,7 +4,7 @@ Cambiar el STT o el TTS de Claudoice es implementar **una interfaz** en **un arc
 
 Hay dos caminos:
 
-- **A. Dentro del repo**: el proveedor queda disponible para todos con `CLAUDOICE_STT=<id>`.
+- **A. Dentro del repo**: el proveedor queda disponible para todos con `PARLA_STT=<id>`.
 - **B. Sin fork**: importas Claudoice como librería y montas el servidor con tus adaptadores.
 
 ## Reglas que todo adaptador cumple
@@ -139,7 +139,7 @@ Añade tus propios casos: parámetros enviados, mapeo de errores, configuración
 ### 4. Úsalo
 
 ```sh
-CLAUDOICE_STT=mi-stt
+PARLA_STT=mi-stt
 MISTT_API_KEY=...
 ```
 

@@ -58,7 +58,7 @@ export function resolveAgentProfile(id: string, agents: readonly AgentProfile[] 
   if (!profile) {
     throw new VoiceError(
       'CONFIG_INVALID',
-      `Agente desconocido en CLAUDOICE_AGENT: ${id}. Disponibles: ${agents.map((agent) => agent.id).join(', ')}.`,
+      `Agente desconocido en PARLA_AGENT: ${id}. Disponibles: ${agents.map((agent) => agent.id).join(', ')}.`,
     );
   }
   return profile;

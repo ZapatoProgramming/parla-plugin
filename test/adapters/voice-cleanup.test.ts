@@ -75,7 +75,7 @@ describe('cleanVoiceReference', () => {
 
     await expect(cleanVoiceReference(source, { run, cacheDir })).rejects.toMatchObject({
       code: 'CONFIG_INVALID',
-      message: expect.stringMatching(/Invalid data.*CLAUDOICE_CLEAN_REF_AUDIO=false/),
+      message: expect.stringMatching(/Invalid data.*PARLA_CLEAN_REF_AUDIO=false/),
     });
     expect(await readdir(cacheDir)).toEqual([]);
   });

@@ -31,7 +31,7 @@ export const qwen3ttsConfigSchema = z.object({
   /** Archivo de texto con la transcripción exacta de `refAudio`. */
   refText: z.string().min(1).default(DEFAULT_QWEN3TTS_REF_TEXT),
   /** Quitar el ruido de fondo de `refAudio` antes de clonarla, para que no se clone con la voz. */
-  cleanRefAudio: z.stringbool({ error: 'CLAUDOICE_CLEAN_REF_AUDIO debe ser true o false' }).default(true),
+  cleanRefAudio: z.stringbool({ error: 'PARLA_CLEAN_REF_AUDIO debe ser true o false' }).default(true),
   /** Un modelo Base de mlx-community (solo los Base clonan una voz). */
   model: z.string().min(1).default(DEFAULT_QWEN3TTS_MODEL),
   /** Idioma de Qwen3-TTS en inglés ("spanish", "english"…) o "auto". */
@@ -118,7 +118,7 @@ export const qwen3tts = defineProvider({
     python: readEnv(env, 'QWEN3TTS_PYTHON'),
     refAudio: readEnv(env, 'QWEN3TTS_REF_AUDIO'),
     refText: readEnv(env, 'QWEN3TTS_REF_TEXT'),
-    cleanRefAudio: readEnv(env, 'CLAUDOICE_CLEAN_REF_AUDIO'),
+    cleanRefAudio: readEnv(env, 'PARLA_CLEAN_REF_AUDIO'),
     model: readEnv(env, 'QWEN3TTS_MODEL'),
     language: readEnv(env, 'QWEN3TTS_LANGUAGE'),
     temperature: readEnv(env, 'QWEN3TTS_TEMPERATURE'),

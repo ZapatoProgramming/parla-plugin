@@ -31,7 +31,7 @@ Con el plugin de Claude Code, `/parla-plugin:setup` instala todo esto por ti: so
 - macOS (usa `avfoundation` para el micrófono y `afplay` para el audio)
 - Node.js ≥ 22
 - `brew install ffmpeg whisper-cpp`
-- Una API key de ElevenLabs (o usa `CLAUDOICE_TTS=macos-say`, `kokoro`, `f5tts` o `qwen3tts`, gratis)
+- Una API key de ElevenLabs (o usa `PARLA_TTS=macos-say`, `kokoro`, `f5tts` o `qwen3tts`, gratis)
 - Para `kokoro`: un `.venv` de Python 3.10–3.12 con `kokoro soundfile`, y `brew install espeak-ng`
 - Para `f5tts` (habla con la voz de un audio de referencia): un `.venv` de Python 3.12 con `f5-tts soundfile`
 - Para `qwen3tts` (también clona una voz, más natural; solo Mac con Apple Silicon): un `.venv` de Python 3.12 con `mlx-audio soundfile`
@@ -40,7 +40,7 @@ Con el plugin de Claude Code, `/parla-plugin:setup` instala todo esto por ti: so
 
 Claudoice **no trae ninguna voz de referencia**: cada quien usa la suya. Graba 5–12 s de tu voz (una sola persona, sin música ni ruido), guárdala como `voices/ref_5s.wav` en la carpeta de datos (o `src/voices_references/` en el repo) y escribe en `ref_5s.txt` lo que dices, palabra por palabra. Solo puedes usar la voz de otra persona si te ha dado permiso.
 
-Antes de clonarla, Claudoice le quita el ruido de fondo (zumbidos, siseo, golpes de aire en el micrófono) con ffmpeg y RNNoise: si no, el modelo copia el ruido junto con la voz y lo repite en cada frase. Tu archivo no se toca; la copia limpia se guarda en `~/.cache/claudoice/voices/` y se rehace si cambias el audio. Para usarlo tal cual, pon `CLAUDOICE_CLEAN_REF_AUDIO=false`.
+Antes de clonarla, Claudoice le quita el ruido de fondo (zumbidos, siseo, golpes de aire en el micrófono) con ffmpeg y RNNoise: si no, el modelo copia el ruido junto con la voz y lo repite en cada frase. Tu archivo no se toca; la copia limpia se guarda en `~/.cache/claudoice/voices/` y se rehace si cambias el audio. Para usarlo tal cual, pon `PARLA_CLEAN_REF_AUDIO=false`.
 
 Los audios de referencia no se suben nunca a git: `.gitignore` los excluye y el plugin empaquetado no los incluye.
 
@@ -107,7 +107,7 @@ Después de completar la instalación y compilar Claudoice, registra el servidor
 
 ```sh
 opencode mcp add parla-plugin \
-  --env CLAUDOICE_AGENT=opencode \
+  --env PARLA_AGENT=opencode \
   -- node /ruta/a/Claudoice/dist/main.js
 ```
 
@@ -143,15 +143,15 @@ El `.env` está en `~/.claude/plugins/data/parla-plugin-parla-plugin/` con el pl
 
 | Variable | Por defecto | Qué hace |
 |---|---|---|
-| `CLAUDOICE_AGENT` | `generic` (`claude-code` en el plugin) | Perfil del host: `generic`, `claude-code` u `opencode` |
-| `CLAUDOICE_PROJECT_DIR` | directorio del host o cwd | Proyecto que aparece en la reserva de voz; tiene prioridad sobre `CLAUDE_PROJECT_DIR`, que solo se lee con el perfil `claude-code` |
-| `CLAUDOICE_STT` | `whisper-cpp` | Proveedor de voz→texto |
-| `CLAUDOICE_TTS` | `elevenlabs` | Proveedor de texto→voz (`elevenlabs`, `macos-say`, `kokoro`, `f5tts`, `qwen3tts`) |
-| `CLAUDOICE_LANGUAGE` | `es` | Idioma para el STT |
-| `CLAUDOICE_SILENCE_MS` | `2000` | Silencio que da por terminada tu frase |
-| `CLAUDOICE_MIC_DEVICE` | `ask` | `ask`: si hay varios micrófonos, Claude pregunta cuál usar al empezar cada conversación (recomienda el último elegido, que se recuerda en `~/.cache/claudoice/microphone`) y vuelve a preguntar si el elegido se desconecta. Para fijarlo sin preguntar, un dispositivo avfoundation: `:default` sigue al de Ajustes del Sistema; un nombre (`:Micrófono de MacBook Air`) o un índice (`:1`) lo fijan. Lista: `ffmpeg -f avfoundation -list_devices true -i ""` |
-| `CLAUDOICE_CUE` | Tink.aiff | Sonido que indica que el micro ya escucha, o `none` |
-| `CLAUDOICE_KEEP_WARM_MINUTES` | `5` | Minutos que el modelo sigue cargado tras terminar la voz (`0` = descargarlo al momento). También se descarga tras ese tiempo sin usar la voz aunque no se haya terminado (mínimo 1 min). Si otro chat toma la voz, se descarga enseguida |
+| `PARLA_AGENT` | `generic` (`claude-code` en el plugin) | Perfil del host: `generic`, `claude-code` u `opencode` |
+| `PARLA_PROJECT_DIR` | directorio del host o cwd | Proyecto que aparece en la reserva de voz; tiene prioridad sobre `CLAUDE_PROJECT_DIR`, que solo se lee con el perfil `claude-code` |
+| `PARLA_STT` | `whisper-cpp` | Proveedor de voz→texto |
+| `PARLA_TTS` | `elevenlabs` | Proveedor de texto→voz (`elevenlabs`, `macos-say`, `kokoro`, `f5tts`, `qwen3tts`) |
+| `PARLA_LANGUAGE` | `es` | Idioma para el STT |
+| `PARLA_SILENCE_MS` | `2000` | Silencio que da por terminada tu frase |
+| `PARLA_MIC_DEVICE` | `ask` | `ask`: si hay varios micrófonos, Claude pregunta cuál usar al empezar cada conversación (recomienda el último elegido, que se recuerda en `~/.cache/claudoice/microphone`) y vuelve a preguntar si el elegido se desconecta. Para fijarlo sin preguntar, un dispositivo avfoundation: `:default` sigue al de Ajustes del Sistema; un nombre (`:Micrófono de MacBook Air`) o un índice (`:1`) lo fijan. Lista: `ffmpeg -f avfoundation -list_devices true -i ""` |
+| `PARLA_CUE` | Tink.aiff | Sonido que indica que el micro ya escucha, o `none` |
+| `PARLA_KEEP_WARM_MINUTES` | `5` | Minutos que el modelo sigue cargado tras terminar la voz (`0` = descargarlo al momento). También se descarga tras ese tiempo sin usar la voz aunque no se haya terminado (mínimo 1 min). Si otro chat toma la voz, se descarga enseguida |
 | `WHISPER_SERVER_BIN` | `whisper-server` | Ejecutable de whisper.cpp que mantiene el modelo cargado |
 | `WHISPER_MODEL` | `~/.cache/claudoice/ggml-large-v3-turbo.bin` | Modelo ggml |
 | `WHISPER_VAD_MODEL` | `~/.cache/claudoice/ggml-silero-v6.2.0.bin` (si existe) | Modelo Silero VAD: descarta el audio sin voz antes de transcribirlo |
@@ -164,7 +164,7 @@ El `.env` está en `~/.claude/plugins/data/parla-plugin-parla-plugin/` con el pl
 | `KOKORO_VOICE` | `em_santa` | Voz (`ef_dora`, `em_alex`, `em_santa` en español; `af_heart`, `bf_emma`… en inglés) |
 | `KOKORO_LANG` | primera letra de `KOKORO_VOICE` | Idioma de Kokoro (`e` español, `a` inglés americano, `b` británico…); solo para forzar otro |
 | `KOKORO_SPEED` | `1` | Velocidad; por debajo de 1 suena más pausada |
-| `CLAUDOICE_CLEAN_REF_AUDIO` | `true` | Quitar el ruido de fondo de la voz de referencia antes de clonarla (`f5tts` y `qwen3tts`) |
+| `PARLA_CLEAN_REF_AUDIO` | `true` | Quitar el ruido de fondo de la voz de referencia antes de clonarla (`f5tts` y `qwen3tts`) |
 | `F5TTS_PYTHON` | `.venv/bin/python` de la configuración | Python con `f5-tts` que ejecuta `scripts/f5tts-server.py` |
 | `F5TTS_REF_AUDIO` | `voices/ref_5s.wav` (plugin) o `src/voices_references/ref_5s.wav` (repo) | Audio de la voz a clonar (5–12 s, una sola voz, sin ruido) |
 | `F5TTS_REF_TEXT` | `voices/ref_5s.txt` (plugin) o `src/voices_references/ref_5s.txt` (repo) | Archivo con la transcripción exacta de ese audio |
@@ -184,12 +184,12 @@ El `.env` está en `~/.claude/plugins/data/parla-plugin-parla-plugin/` con el pl
 ## Solución de problemas
 
 - **`plugin:parla-plugin:parla-plugin` no conecta en `/mcp`**: casi siempre falta Node.js 22 o superior; el log del servidor lo dice. Escribe `/parla-plugin:setup` y, cuando termine, reconéctalo en `/mcp`.
-- **`[MIC_UNAVAILABLE] … silencio absoluto`**: el error dice de qué entrada está grabando y cuáles hay. Si no es la que esperabas, elige otra al empezar la conversación (con `CLAUDOICE_MIC_DEVICE=ask`), cámbiala en Ajustes del Sistema → Sonido → Entrada o fija `CLAUDOICE_MIC_DEVICE`; un dispositivo virtual como el de Teams o OBS entrega silencio digital. Si la entrada es la correcta, da permiso de micrófono a tu terminal en Ajustes del Sistema → Privacidad y seguridad → Micrófono y reiníciala.
-- **`[MIC_UNAVAILABLE] … dejó de enviar audio`**: el micrófono no entregó audio en 5 s, casi siempre porque se desconectó. Con `CLAUDOICE_MIC_DEVICE=ask`, Claude pregunta por otro sin cortar la conversación.
+- **`[MIC_UNAVAILABLE] … silencio absoluto`**: el error dice de qué entrada está grabando y cuáles hay. Si no es la que esperabas, elige otra al empezar la conversación (con `PARLA_MIC_DEVICE=ask`), cámbiala en Ajustes del Sistema → Sonido → Entrada o fija `PARLA_MIC_DEVICE`; un dispositivo virtual como el de Teams o OBS entrega silencio digital. Si la entrada es la correcta, da permiso de micrófono a tu terminal en Ajustes del Sistema → Privacidad y seguridad → Micrófono y reiníciala.
+- **`[MIC_UNAVAILABLE] … dejó de enviar audio`**: el micrófono no entregó audio en 5 s, casi siempre porque se desconectó. Con `PARLA_MIC_DEVICE=ask`, Claude pregunta por otro sin cortar la conversación.
 - **`[MODEL_MISSING]`**: `/parla-plugin:setup`, o `npm run download-model` desde el código.
 - **Transcribe frases que no dijiste** ("Subtítulos por Amara.org", "La Iglesia de Jesucristo…"): Whisper recibió audio sin voz. Ejecuta `npm run download-model` para descargar el modelo de VAD y reinicia la conversación.
-- **Nunca detecta que terminaste**: hay mucho ruido de fondo; baja `CLAUDOICE_SILENCE_MS` o usa unos auriculares con micro.
-- **`[CONFIG_INVALID] Falta ELEVENLABS_API_KEY`**: aún no configuraste la voz. Escribe `/parla-plugin:setup`, o rellena `.env` o usa `CLAUDOICE_TTS=macos-say`.
+- **Nunca detecta que terminaste**: hay mucho ruido de fondo; baja `PARLA_SILENCE_MS` o usa unos auriculares con micro.
+- **`[CONFIG_INVALID] Falta ELEVENLABS_API_KEY`**: aún no configuraste la voz. Escribe `/parla-plugin:setup`, o rellena `.env` o usa `PARLA_TTS=macos-say`.
 - **`kokoro-server se cerró al arrancar`**: el mensaje trae el final del error de Python. Lo habitual es `No module named 'kokoro'` (instálalo en el `.venv` o apunta `KOKORO_PYTHON` al Python correcto) o una voz inexistente en `KOKORO_VOICE`.
 - **`kokoro-server no terminó de cargar el modelo`** la primera vez: la descarga (~313 MB) no cupo en los 2 minutos de arranque. Descárgalo antes con `<python del .venv> scripts/kokoro-server.py --download-only --voice <tu voz>` (en el plugin, `server/scripts/`).
 - **`f5tts-server no terminó de cargar el modelo`**: la primera vez descarga ~1,4 GB. Descárgalo antes con `<python del .venv> scripts/f5tts-server.py --download-only` (en el plugin, `server/scripts/`).

@@ -26,7 +26,7 @@ describe('createVoiceApp', () => {
   });
 
   const compose = (options: Partial<VoiceAppOptions> & { env?: Record<string, string | undefined> } = {}) => {
-    const env = { CLAUDOICE_STT: 'whisper-cpp', CLAUDOICE_TTS: 'macos-say', ...options.env };
+    const env = { PARLA_STT: 'whisper-cpp', PARLA_TTS: 'macos-say', ...options.env };
     const app = createVoiceApp({
       label: 'Proyecto A',
       lockPath: join(dir, 'voice.lock'),
@@ -63,7 +63,7 @@ describe('createVoiceApp', () => {
 
   it('con un proveedor desconocido arranca igualmente y el error llega al hablar', async () => {
     const logged: string[] = [];
-    const app = compose({ env: { CLAUDOICE_TTS: 'inexistente' }, log: (message) => logged.push(message) });
+    const app = compose({ env: { PARLA_TTS: 'inexistente' }, log: (message) => logged.push(message) });
 
     expect(await app.session.start({ input: 'text' })).toMatchObject({ status: 'started' });
     // La síntesis falla después de encolar: lo informa la siguiente operación de voz.
@@ -74,9 +74,9 @@ describe('createVoiceApp', () => {
 
   it('con la configuración inválida, cada operación devuelve el error', async () => {
     const logged: string[] = [];
-    const app = compose({ env: { CLAUDOICE_SILENCE_MS: '10' }, log: (message) => logged.push(message) });
+    const app = compose({ env: { PARLA_SILENCE_MS: '10' }, log: (message) => logged.push(message) });
 
     await expect(app.session.start({ input: 'text' })).rejects.toMatchObject({ code: 'CONFIG_INVALID' });
-    expect(logged.join('\n')).toContain('CLAUDOICE_SILENCE_MS');
+    expect(logged.join('\n')).toContain('PARLA_SILENCE_MS');
   });
 });

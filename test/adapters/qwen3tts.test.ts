@@ -93,7 +93,7 @@ describe('qwen3ttsTts', () => {
     expect(launch).toHaveBeenCalledWith(expect.objectContaining({ refAudio: '/cache/limpia-de-ref.wav' }));
   });
 
-  it('con CLAUDOICE_CLEAN_REF_AUDIO=false clona el audio tal cual', async () => {
+  it('con PARLA_CLEAN_REF_AUDIO=false clona el audio tal cual', async () => {
     const { tts, launch, cleanVoice } = setup({ cleanRefAudio: false });
 
     await tts.warmUp!();
@@ -226,11 +226,11 @@ describe('qwen3ttsConfigSchema', () => {
     expect(qwen3ttsConfigSchema.safeParse({ temperature: '3' }).success).toBe(false);
   });
 
-  it('lee CLAUDOICE_CLEAN_REF_AUDIO como sí o no', () => {
+  it('lee PARLA_CLEAN_REF_AUDIO como sí o no', () => {
     expect(qwen3ttsConfigSchema.parse({ cleanRefAudio: 'false' }).cleanRefAudio).toBe(false);
     expect(qwen3ttsConfigSchema.parse({ cleanRefAudio: 'true' }).cleanRefAudio).toBe(true);
     const invalid = qwen3ttsConfigSchema.safeParse({ cleanRefAudio: 'quizá' });
-    expect(invalid.error?.issues[0]?.message).toBe('CLAUDOICE_CLEAN_REF_AUDIO debe ser true o false');
+    expect(invalid.error?.issues[0]?.message).toBe('PARLA_CLEAN_REF_AUDIO debe ser true o false');
   });
 
   it('lee la configuración de las variables QWEN3TTS_*', () => {
@@ -239,7 +239,7 @@ describe('qwen3ttsConfigSchema', () => {
         QWEN3TTS_PYTHON: '/otro/python',
         QWEN3TTS_REF_AUDIO: '/voz.wav',
         QWEN3TTS_REF_TEXT: '/voz.txt',
-        CLAUDOICE_CLEAN_REF_AUDIO: 'false',
+        PARLA_CLEAN_REF_AUDIO: 'false',
         QWEN3TTS_MODEL: 'mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16',
         QWEN3TTS_LANGUAGE: 'auto',
         QWEN3TTS_TEMPERATURE: '0.6',
