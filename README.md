@@ -131,7 +131,7 @@ Después de `npm run build`, instala el plugin local desde el proyecto donde vas
 opencode plugin /ruta/a/Parla-Plugin
 ```
 
-OpenCode detecta la exportación `./tui` del paquete y guarda el plugin en `.opencode/tui.json`. Sustituye `/ruta/a/Parla-Plugin` por la carpeta de esta instalación. Si OpenCode no encuentra Node en su propio `PATH`, añade `nodeBinary` a la entrada generada. Reinicia OpenCode después de instalar o recompilar. En el chat, `/claudoice` o `/parla-plugin:converse` activa y desactiva el modo; `/claudoice-stop` lo termina explícitamente. El servidor MCP del apartado anterior sigue disponible para hosts que no admitan plugins TUI.
+OpenCode detecta la exportación `./tui` del paquete y guarda el plugin en `.opencode/tui.json`. Sustituye `/ruta/a/Parla-Plugin` por la carpeta de esta instalación. Si OpenCode no encuentra Node en su propio `PATH`, añade `nodeBinary` a la entrada generada. Reinicia OpenCode después de instalar o recompilar. En el chat, `/parla-plugin` o `/parla-plugin:converse` activa y desactiva el modo; `/parla-plugin-stop` lo termina explícitamente. El servidor MCP del apartado anterior sigue disponible para hosts que no admitan plugins TUI.
 
 ### Escribir y hablar
 
