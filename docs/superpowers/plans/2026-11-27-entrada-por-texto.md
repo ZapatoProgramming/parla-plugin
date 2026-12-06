@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** `/claudoice:converse` pregunta si el usuario va a hablar o a escribir; al escribir, Claude responde en voz sin abrir el micrófono ni cargar Whisper.
+**Goal:** `/parla-plugin:converse` pregunta si el usuario va a hablar o a escribir; al escribir, Claude responde en voz sin abrir el micrófono ni cargar Whisper.
 
 **Architecture:** `start_voice` recibe `input` y la sesión reutiliza su modo texto (`setInputMode`). Los recursos se separan en los de entrada (STT, solo en voz) y los de siempre (TTS). El prompt de `converse` añade la pregunta del modo, un bucle por escrito y el cambio de modo.
 
@@ -69,7 +69,7 @@
 
 **Files:**
 - Modify: `src/conversation/prompt.ts` (`createConversationPrompt`)
-- Generated: `plugins/claude-code/commands/converse.md`, `plugins/claude-code/server/claudoice.mjs` (con `npm run build`)
+- Generated: `plugins/claude-code/commands/converse.md`, `plugins/claude-code/server/parla-plugin.mjs` (con `npm run build`)
 - Modify: versión del plugin; `README.md` (una línea sobre el modo escritura)
 - Test: `test/agents/conversation.test.ts`
 
@@ -80,4 +80,4 @@
   - **Bucle por escrito**: responder cada mensaje escrito por texto y con `speak` (`listenAfter: false`) y terminar el turno; no llamar a `listen` ni a `ask`; preguntas con el selector del host; avisos de trabajo largo, **Salida** (si escribe que quiere terminar) y **Pausa** igual.
   - **Cambiar de modo**: "ya puedo hablar" → `start_voice` con `input: "voice"`, **Micrófono** si trae `chooseMicrophone`, y **Bucle**; "voy a escribir" en el bucle de voz → `start_voice` con `input: "text"` y **Bucle por escrito**.
 - [ ] **Step 3: `npm run build`** regenera el comando y el bundle; subir la versión del plugin.
-- [ ] **Step 4: Probar en vivo** con `/claudoice:converse` eligiendo "Escribir" (lo decide el usuario). Tests: los ejecuta el usuario.
+- [ ] **Step 4: Probar en vivo** con `/parla-plugin:converse` eligiendo "Escribir" (lo decide el usuario). Tests: los ejecuta el usuario.

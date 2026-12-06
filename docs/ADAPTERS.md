@@ -1,11 +1,11 @@
 # Escribir un adaptador
 
-Cambiar el STT o el TTS de Claudoice es implementar **una interfaz** en **un archivo**. El resto (detección de silencio, filtrado de transcripciones, frases de salida, cancelación, errores, servidor MCP y comando de conversación) se reutiliza tal cual.
+Cambiar el STT o el TTS de Parla-Plugin es implementar **una interfaz** en **un archivo**. El resto (detección de silencio, filtrado de transcripciones, frases de salida, cancelación, errores, servidor MCP y comando de conversación) se reutiliza tal cual.
 
 Hay dos caminos:
 
 - **A. Dentro del repo**: el proveedor queda disponible para todos con `PARLA_STT=<id>`.
-- **B. Sin fork**: importas Claudoice como librería y montas el servidor con tus adaptadores.
+- **B. Sin fork**: importas Parla-Plugin como librería y montas el servidor con tus adaptadores.
 
 ## Reglas que todo adaptador cumple
 
@@ -143,12 +143,12 @@ PARLA_STT=mi-stt
 MISTT_API_KEY=...
 ```
 
-## B. Sin fork: Claudoice como librería
+## B. Sin fork: Parla-Plugin como librería
 
 ```ts
 #!/usr/bin/env node
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { afplayCue, afplayPlayer, createListen, createSpeak, createVoiceServer, ffmpegMic } from 'claudoice';
+import { afplayCue, afplayPlayer, createListen, createSpeak, createVoiceServer, ffmpegMic } from 'parla-plugin';
 import { miStt } from './mi-stt.js';
 import { miTts } from './mi-tts.js';
 
@@ -168,10 +168,10 @@ await server.connect(new StdioServerTransport());
 
 Apunta el `.mcp.json` de tu plugin a ese archivo y reutiliza `plugins/claude-code/commands/converse.md`.
 
-Las suites de contrato están en `claudoice/testing`:
+Las suites de contrato están en `parla-plugin/testing`:
 
 ```ts
-import { runSttContract, runTtsContract } from 'claudoice/testing';
+import { runSttContract, runTtsContract } from 'parla-plugin/testing';
 ```
 
 ## Otros puntos de extensión

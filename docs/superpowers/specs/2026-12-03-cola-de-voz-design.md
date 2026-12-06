@@ -47,14 +47,14 @@ hoy ve en la consola ("Mido cuánto tarda Whisper…").
 - Que se narre una sesión que no tiene la voz.
 - Que se cuente un paso que ya pasó.
 - Que el micrófono grabe la voz de Claude.
-- Que instalar o actualizar exija un paso nuevo: sigue bastando `/plugin` y `/claudoice:setup`.
+- Que instalar o actualizar exija un paso nuevo: sigue bastando `/plugin` y `/parla-plugin:setup`.
 
 ## Restricciones
 
-- Claudoice es solo para macOS (`afplay`, avfoundation): un socket Unix vale.
+- Parla-Plugin es solo para macOS (`afplay`, avfoundation): un socket Unix vale.
 - Claude Code lanza el hook en un proceso nuevo por cada llamada a herramienta, en todas las sesiones. Sin
   conversación por voz activa debe salir sin arrancar Node.
-- El prompt de `/claudoice:converse` se genera desde `src/conversation/prompt.ts` con `npm run build`.
+- El prompt de `/parla-plugin:converse` se genera desde `src/conversation/prompt.ts` con `npm run build`.
 - Cada versión publicada sube la versión del plugin (0.7.0 → 0.8.0), para que los plugins instalados detecten la
   actualización.
 
@@ -132,7 +132,7 @@ probando con Qwen, que con textos muy cortos puede generar audio raro.
 ### Canal: socket local
 
 - *(propuesta)* El socket existe solo mientras el servidor tiene la voz. Al reservarla, el servidor abre un socket Unix
-  en `~/.cache/claudoice/channels/<id de la reserva>.sock` (permisos 0600) y añade su ruta al registro de
+  en `~/.cache/parla-plugin/channels/<id de la reserva>.sock` (permisos 0600) y añade su ruta al registro de
   `voice.lock`. Al soltarla (también cuando otra sesión se la quita), lo cierra y lo borra. Al reservar, borra los
   sockets de servidores que ya no viven.
 - Un `voice.lock` sin ruta de socket (una versión anterior del plugin tiene la voz) significa que no hay canal.
@@ -149,7 +149,7 @@ probando con Qwen, que con textos muy cortos puede generar audio raro.
   nada. *(propuesta)* Recorta el texto a 150 caracteres. Los comandos de los agentes que lanza Claude llegan con el
   mismo `session_id` y también se narran.
 - **Interrupción**: `UserPromptSubmit` envía `interrupt`.
-- Los dos empiezan con una comprobación en `sh`: si no existe `~/.cache/claudoice/voice.lock` (ruta fija,
+- Los dos empiezan con una comprobación en `sh`: si no existe `~/.cache/parla-plugin/voice.lock` (ruta fija,
   `DEFAULT_LOCK_PATH`), salen sin arrancar Node. Mientras otra sesión tiene la voz, el hook sí arranca Node para
   comparar la sesión: ese coste (decenas de ms por comando) se mide en la prueba 6. Con Node, leen
   el registro; si no hay socket, salen. *(propuesta)* Conexión y envío con un límite de 300 ms.

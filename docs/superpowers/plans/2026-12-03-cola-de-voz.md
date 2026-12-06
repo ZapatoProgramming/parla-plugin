@@ -19,7 +19,7 @@
 - Sin voz activa, el hook sale en `sh` antes de arrancar Node.
 - Valores fijados por la spec: pasos descartados a los 8 s; una frase generada por delante; pausa de 100 ms tras la última frase (`DEFAULT_SETTLE_MS`); conexión del hook con límite de 300 ms; pasos recortados a 150 caracteres; `end_voice` espera como mucho 30 s.
 - Versión 0.8.0: se cambia en `package.json` (y `package-lock.json`); `npm run build` la copia al manifiesto del plugin y a `plugins/claude-code/server/package.json`.
-- Instalar sigue siendo `/plugin` + `/claudoice:setup`: nada nuevo que instalar.
+- Instalar sigue siendo `/plugin` + `/parla-plugin:setup`: nada nuevo que instalar.
 
 ## Review Focus
 
@@ -161,7 +161,7 @@ Limitación conocida, fuera de alcance: Esc no corta la voz encolada; el siguien
   export function parseChannelMessage(line: string): ChannelMessage | null;
 
   // src/adapters/channel/socket-channel.ts
-  export const DEFAULT_CHANNELS_DIR: string;             // ~/.cache/claudoice/channels
+  export const DEFAULT_CHANNELS_DIR: string;             // ~/.cache/parla-plugin/channels
   export const CHANNEL_TIMEOUT_MS = 300;
   export function channelPathFor(pid: number, dir?: string): string; // <dir>/<pid>.sock
   export interface Channel { close(): Promise<void>; closeSync(): void }
@@ -185,14 +185,14 @@ Limitación conocida, fuera de alcance: Esc no corta la voz encolada; el siguien
 - Modify: `src/agents/claude-code/transcript-path.ts` (añadir `sessionId` a `start_voice`)
 - Modify: `src/mcp/schemas.ts` (`startVoiceInputShape.sessionId`), `src/mcp/server.ts` (`VoiceMcpServerOptions.onSession`, `start_voice`, descripción de `speak`)
 - Modify: `src/main.ts` (canal, filtro de sesión, `channel` en `fileSessionLock`, limpieza al salir)
-- Modify: `plugins/claude-code/hooks/hooks.json` (matcher `mcp__plugin_claudoice_claudoice__(listen|ask|start_voice)`)
+- Modify: `plugins/claude-code/hooks/hooks.json` (matcher `mcp__plugin_parla-plugin_parla-plugin__(listen|ask|start_voice)`)
 - Test: `test/agents/claude-code/transcript-path.test.ts`, `test/mcp/server.test.ts`
 
 **Interfaces:**
 - Consumes: `listenChannel`, `channelPathFor`, `reapChannels`, `DEFAULT_CHANNELS_DIR` (Task 4); `VoiceSession.step`, `VoiceSession.interrupt` (Task 3).
 - Produces: `export const SESSION_ID_ARG = 'sessionId';` en `transcript-path.ts`; `VoiceMcpServerOptions.onSession?: (sessionId: string) => void`.
 
-- [ ] **Step 1: Tests en `transcript-path.test.ts`**: para `mcp__plugin_claudoice_claudoice__start_voice` con `session_id: 'abc'`, `updatedInput` conserva los argumentos y añade `sessionId: 'abc'`; sin `session_id`, devuelve `null`; `listen` y `ask` siguen como hoy.
+- [ ] **Step 1: Tests en `transcript-path.test.ts`**: para `mcp__plugin_parla-plugin_parla-plugin__start_voice` con `session_id: 'abc'`, `updatedInput` conserva los argumentos y añade `sessionId: 'abc'`; sin `session_id`, devuelve `null`; `listen` y `ask` siguen como hoy.
 - [ ] **Step 2: Tests en `server.test.ts`**: `start_voice` con `sessionId` llama a `onSession('abc')` antes de responder; sin él, no lo llama; la descripción de `speak` ya no contiene "espera a que termine de sonar".
 - [ ] **Step 3: Implementar.** Nueva descripción de `speak`: `'Encola el texto para decirlo en voz alta y devuelve al momento: sigue trabajando mientras suena. Úsalo con la versión hablada y breve de tu respuesta: 1–3 frases en texto plano. Con listenAfter (por defecto), cuando termina de sonar deja el micrófono escuchando (salvo en modo escritura): lo que el usuario diga desde entonces lo recoge la siguiente llamada a listen, que espera a que termine de sonar lo encolado. Devuelve {"status":"ok"} o {"status":"paused"} si otro chat tomó la voz.'` En `main.ts`: `reapChannels()` al arrancar; `listenChannel(channelPathFor(process.pid), …)` que reenvía a `session.step` / `session.interrupt` solo si `message.session` coincide con el último `sessionId` recibido en `onSession`; `fileSessionLock({ label, channel })`; `channel.closeSync()` en el `process.on('exit')`. Si el canal no se puede abrir, se registra con `log` y el servidor sigue sin narración.
 - [ ] **Step 4: Compilar** — `npm run build` sin errores.
@@ -212,13 +212,13 @@ Limitación conocida, fuera de alcance: Esc no corta la voz encolada; el siguien
   - `PreToolUse` de `Bash` con `description: 'Mido cuánto tarda Whisper'` y `session_id: 's1'` → `{ v: 1, session: 's1', type: 'step', text: 'Mido cuánto tarda Whisper' }`.
   - Igual para `Agent` y `Task`.
   - `Bash` sin `description`, o con una de solo espacios → `null`.
-  - `Read`, `Edit` y las herramientas de Claudoice → `null`.
+  - `Read`, `Edit` y las herramientas de Parla-Plugin → `null`.
   - Una descripción de 400 caracteres → `text` de 150.
   - `UserPromptSubmit` con `session_id: 's1'` → `{ v: 1, session: 's1', type: 'interrupt' }`.
   - Sin `session_id`, o con una entrada que no es un objeto → `null`.
 - [ ] **Step 2: Implementar `narrationFor`** y `narrate-main.ts`: lee stdin, `narrationFor`, `readVoiceChannel()`, `sendChannelMessage(channel, message)`. Todo dentro de un `catch` vacío, sin escribir en stdout. Añadir `'narrate.mjs': join(dist, 'agents', 'claude-code', 'narrate-main.js')` al bundle.
 - [ ] **Step 3: `hooks.json`.** Añadir a `PreToolUse` una entrada con `"matcher": "Bash|Agent|Task"` y a `UserPromptSubmit` una entrada sin matcher, las dos con `"timeout": 2` y el comando:
-  `[ -f "$HOME/.cache/claudoice/voice.lock" ] || exit 0; sh "${CLAUDE_PLUGIN_ROOT}/server/run-node.sh" "${CLAUDE_PLUGIN_ROOT}/server/narrate.mjs"`
+  `[ -f "$HOME/.cache/parla-plugin/voice.lock" ] || exit 0; sh "${CLAUDE_PLUGIN_ROOT}/server/run-node.sh" "${CLAUDE_PLUGIN_ROOT}/server/narrate.mjs"`
 - [ ] **Step 4: Compilar** — `npm run build` sin errores y `plugins/claude-code/server/narrate.mjs` generado.
 
 ### Task 7: Instrucciones de la conversación y versión 0.8.0
@@ -241,7 +241,7 @@ Limitación conocida, fuera de alcance: Esc no corta la voz encolada; el siguien
 ### Task 8: Pruebas a mano (las hace el usuario)
 
 - [ ] Ejecutar `npm test`: todo en verde.
-- [ ] Reinstalar el plugin, abrir `/claudoice:converse` y repetir la pregunta del streaming: la primera palabra suena en 2 s o menos desde `speak`.
+- [ ] Reinstalar el plugin, abrir `/parla-plugin:converse` y repetir la pregunta del streaming: la primera palabra suena en 2 s o menos desde `speak`.
 - [ ] Escuchar el silencio entre frases. Si supera unos 300 ms y molesta, anotarlo para un cambio aparte (reproductor continuo).
 - [ ] Pedir una tarea con varios comandos: se oyen los pasos y ninguno llega tarde.
 - [ ] Escribir mientras suena una respuesta larga: termina la frase y calla.

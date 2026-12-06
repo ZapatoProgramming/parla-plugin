@@ -3,7 +3,7 @@
 ## Por qué
 
 En una habitación con mucho ruido el micrófono no sirve, pero el usuario lleva audífonos y quiere seguir oyendo las
-respuestas. Hoy `/claudoice:converse` siempre pregunta por el micrófono y abre la escucha, aunque el usuario vaya a
+respuestas. Hoy `/parla-plugin:converse` siempre pregunta por el micrófono y abre la escucha, aunque el usuario vaya a
 escribir todo.
 
 ## Objetivos
@@ -18,7 +18,7 @@ escribir todo.
 
 ## No objetivos
 
-- Elegir el modo con un argumento del comando (`/claudoice:converse texto`).
+- Elegir el modo con un argumento del comando (`/parla-plugin:converse texto`).
 - Detectar el ruido de la habitación.
 - Cambiar el modo nativo de OpenCode (su TUI ya alterna voz y texto con `set_input_mode`).
 
@@ -71,7 +71,7 @@ El usuario eligió el 2.
   Si la voz está ocupada y el usuario no la toma, se hizo una pregunta de más; se acepta.
 - En modo escritura, las preguntas usan el selector del host: no hay bucle de voz que bloquear.
 - Entre mensajes escritos no hay operaciones de voz: tras el margen de inactividad
-  (`CLAUDOICE_KEEP_WARM_MINUTES`, al menos el de por defecto) el TTS se descarga y la siguiente respuesta tarda más
+  (`PARLA_KEEP_WARM_MINUTES`, al menos el de por defecto) el TTS se descarga y la siguiente respuesta tarda más
   en sonar. Se acepta por ahora.
 
 ## Pruebas (las ejecuta el usuario)

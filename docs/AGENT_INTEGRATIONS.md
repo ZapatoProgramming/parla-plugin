@@ -42,7 +42,7 @@ El plugin TUI nativo usa `VoiceSession` a través de un proceso MCP privado por 
 
 `src/agents/hosts.ts` define `AgentHost`: el perfil más lo que el host aporta y necesita Node, como `typedInput` (Claude Code anota en un transcript lo que escribe el usuario). La entrada decide por lo que el host declara, nunca por su id.
 
-`PARLA_AGENT` selecciona `generic`, `claude-code` u `opencode`. El plugin de Claude Code fija su perfil en `plugins/claude-code/.mcp.json`, junto con `PARLA_DATA_DIR` (su carpeta de datos persistente, de donde lee `.env`, `.venv` y `voices/`); arrancar `dist/main.js` directamente usa `generic` por defecto. El perfil de OpenCode presupone que la entrada MCP se llama `claudoice`, de donde sale el prefijo `claudoice_`.
+`PARLA_AGENT` selecciona `generic`, `claude-code` u `opencode`. El plugin de Claude Code fija su perfil en `plugins/claude-code/.mcp.json`, junto con `PARLA_DATA_DIR` (su carpeta de datos persistente, de donde lee `.env`, `.venv` y `voices/`); arrancar `dist/main.js` directamente usa `generic` por defecto. El perfil de OpenCode presupone que la entrada MCP se llama `parla-plugin`, de donde sale el prefijo `parla-plugin_`.
 
 La API acepta también un `AgentProfile` propio, sin modificar el núcleo. `resolveAgentContext(env, cwd, hosts)` admite hosts propios además de `builtinHosts`; para seleccionarlo desde la CLI incluida hay que añadirlo a `builtinHosts`. Integrar un agente nuevo es añadir un perfil y su `AgentHost`: ni la entrada ni el núcleo cambian.
 
@@ -67,11 +67,11 @@ El hook de Claude Code vive en `src/agents/claude-code/`.
 - `createNativeConversation` cambia entre `voice` y `text`, cancela una escucha cuando aparece un borrador y convierte cada transcripción en un envío normal del editor.
 - Los eventos `session.status`, `message.updated`, `session.error` y `session.deleted` mantienen el ciclo de escucha, lectura y limpieza.
 
-La exclusión del micrófono y del altavoz sigue siendo global: dos conversaciones pueden existir, pero solo una obtiene la reserva de Claudoice. El cambio de sesión detiene el controlador anterior antes de iniciar otro.
+La exclusión del micrófono y del altavoz sigue siendo global: dos conversaciones pueden existir, pero solo una obtiene la reserva de Parla-Plugin. El cambio de sesión detiene el controlador anterior antes de iniciar otro.
 
 ## Límites del transporte MCP compartido
 
-El cliente MCP de OpenCode administra sus conexiones por instancia/proyecto y puede reutilizarlas entre conversaciones. El servidor de Claudoice no recibe automáticamente el `sessionID` de esas conversaciones.
+El cliente MCP de OpenCode administra sus conexiones por instancia/proyecto y puede reutilizarlas entre conversaciones. El servidor de Parla-Plugin no recibe automáticamente el `sessionID` de esas conversaciones.
 
 Si dos chats usan la misma conexión, hoy se ven como un único dueño: `start_voice` no los distingue, `end_voice` afecta a la misma sesión y compartirían el audio armado para la siguiente escucha. Para ese caso usa el plugin TUI nativo.
 

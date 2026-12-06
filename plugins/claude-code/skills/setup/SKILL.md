@@ -1,9 +1,9 @@
 ---
 name: setup
-description: Instala y configura Claudoice (conversación por voz) en este Mac — Node, ffmpeg, whisper-cpp, el modelo de Whisper, el proveedor de voz y su .env. Úsalo cuando el usuario pida instalar, configurar, preparar o reparar Claudoice o la voz, cambiar de voz o de proveedor (ElevenLabs, Kokoro, F5-TTS, Qwen3-TTS, la voz de macOS), cuando el servidor de Claudoice no conecte, o cuando una herramienta de Claudoice falle con MODEL_MISSING, CONFIG_INVALID, un binario que no encuentra o un servidor de Python que no arranca.
+description: Instala y configura Parla-Plugin (conversación por voz) en este Mac — Node, ffmpeg, whisper-cpp, el modelo de Whisper, el proveedor de voz y su .env. Úsalo cuando el usuario pida instalar, configurar, preparar o reparar Parla-Plugin o la voz, cambiar de voz o de proveedor (ElevenLabs, Kokoro, F5-TTS, Qwen3-TTS, la voz de macOS), cuando el servidor de Parla-Plugin no conecte, o cuando una herramienta de Parla-Plugin falle con MODEL_MISSING, CONFIG_INVALID, un binario que no encuentra o un servidor de Python que no arranca.
 ---
 
-# Configurar Claudoice
+# Configurar Parla-Plugin
 
 Dos carpetas:
 
@@ -22,7 +22,7 @@ Agrupa las preguntas y los permisos: el usuario solo debería tener que elegir l
 
 ## 0. Comprobar
 
-Claudoice solo funciona en macOS (micrófono con `avfoundation`, audio con `afplay`). En otro sistema, dilo y para.
+Parla-Plugin solo funciona en macOS (micrófono con `avfoundation`, audio con `afplay`). En otro sistema, dilo y para.
 
 ```sh
 sw_vers -productVersion
@@ -33,7 +33,7 @@ ls -la "$DATA" 2>/dev/null; grep -E '^(PARLA_|KOKORO_|F5TTS_|QWEN3TTS_|SAY_|WHIS
 grep -c '^ELEVENLABS_API_KEY=.' "$DATA/.env" 2>/dev/null
 ```
 
-- `run-node.sh --version` muestra el Node que usará Claudoice (hace falta el 22 o superior) o explica que falta.
+- `run-node.sh --version` muestra el Node que usará Parla-Plugin (hace falta el 22 o superior) o explica que falta.
 - No muestres nunca `ELEVENLABS_API_KEY`: la última línea solo dice si tiene valor.
 - Fíjate en si tienes herramientas `mcp__plugin_parla-plugin_parla-plugin__*`. Si no están, el servidor no arrancó, casi siempre porque falta Node. Se arregla en el paso 2 y se reconecta en el 4.
 
@@ -86,12 +86,12 @@ En un Mac con poca memoria o disco, ofrece uno menor: `sh ".../download-model.sh
   "$DATA/.venv/bin/python" "${CLAUDE_PLUGIN_ROOT}/server/scripts/kokoro-server.py" --download-only --voice em_santa
   ```
   Voces en español: `ef_dora`, `em_alex`, `em_santa` (`KOKORO_VOICE`). Con una voz de otro idioma, pasa también su primera letra en `--lang`.
-- **f5tts**: el venv igual, con `f5-tts soundfile`. El usuario aporta un audio de 5–12 s de **una sola voz** (Claudoice le quita el ruido de fondo antes de usarlo; `PARLA_CLEAN_REF_AUDIO=false` lo usa tal cual) y su transcripción exacta: guárdalos como `$DATA/voices/ref_5s.wav` y `$DATA/voices/ref_5s.txt` (o pon otras rutas en `F5TTS_REF_AUDIO` y `F5TTS_REF_TEXT`). Clonar la voz de otra persona requiere su permiso: si el audio no es del usuario, pregúntaselo. Después descarga el modelo (~1,4 GB):
+- **f5tts**: el venv igual, con `f5-tts soundfile`. El usuario aporta un audio de 5–12 s de **una sola voz** (Parla-Plugin le quita el ruido de fondo antes de usarlo; `PARLA_CLEAN_REF_AUDIO=false` lo usa tal cual) y su transcripción exacta: guárdalos como `$DATA/voices/ref_5s.wav` y `$DATA/voices/ref_5s.txt` (o pon otras rutas en `F5TTS_REF_AUDIO` y `F5TTS_REF_TEXT`). Clonar la voz de otra persona requiere su permiso: si el audio no es del usuario, pregúntaselo. Después descarga el modelo (~1,4 GB):
   ```sh
   python3.12 -m venv "$DATA/.venv" && "$DATA/.venv/bin/pip" install f5-tts soundfile
   "$DATA/.venv/bin/python" "${CLAUDE_PLUGIN_ROOT}/server/scripts/f5tts-server.py" --download-only
   ```
-- **qwen3tts**: la referencia, igual que con f5tts (los mismos archivos de `$DATA/voices/`, o `QWEN3TTS_REF_AUDIO` y `QWEN3TTS_REF_TEXT`), con el mismo permiso si la voz no es del usuario. Claudoice no trae ninguna: cada quien usa la suya. El venv con `mlx-audio soundfile`; si `.venv` ya tiene kokoro o f5-tts, crea otro (`$DATA/.venv-qwen3`) y apunta `QWEN3TTS_PYTHON` a su `bin/python`. Después descarga el modelo (~2 GB):
+- **qwen3tts**: la referencia, igual que con f5tts (los mismos archivos de `$DATA/voices/`, o `QWEN3TTS_REF_AUDIO` y `QWEN3TTS_REF_TEXT`), con el mismo permiso si la voz no es del usuario. Parla-Plugin no trae ninguna: cada quien usa la suya. El venv con `mlx-audio soundfile`; si `.venv` ya tiene kokoro o f5-tts, crea otro (`$DATA/.venv-qwen3`) y apunta `QWEN3TTS_PYTHON` a su `bin/python`. Después descarga el modelo (~2 GB):
   ```sh
   python3.12 -m venv "$DATA/.venv" && "$DATA/.venv/bin/pip" install mlx-audio soundfile
   "$DATA/.venv/bin/python" "${CLAUDE_PLUGIN_ROOT}/server/scripts/qwen3tts-server.py" --download-only
@@ -109,7 +109,7 @@ Como mínimo, `PARLA_TTS` y lo que pida ese proveedor. Si el venv está en otro 
 
 ## 4. Aplicar y probar
 
-1. Si en el paso 0 tenías las herramientas de Claudoice, no hay nada que reiniciar: la próxima conversación lee el `.env` nuevo. Si no las tenías, pídele que reconecte `plugin:parla-plugin:parla-plugin` en `/mcp`.
+1. Si en el paso 0 tenías las herramientas de Parla-Plugin, no hay nada que reiniciar: la próxima conversación lee el `.env` nuevo. Si no las tenías, pídele que reconecte `plugin:parla-plugin:parla-plugin` en `/mcp`.
 2. La primera vez, macOS pide permiso de micrófono para la app de terminal (Terminal, iTerm, VS Code…): basta con aceptarlo. Si `listen` nunca oye nada: Ajustes del Sistema → Privacidad y seguridad → Micrófono.
 3. Para que no pida permiso en cada turno de la conversación, ofrece añadir a `permissions.allow` de `~/.claude/settings.json`, sin tocar lo que ya haya, y pidiendo permiso antes de editarlo:
    `mcp__plugin_parla-plugin_parla-plugin__start_voice`, `mcp__plugin_parla-plugin_parla-plugin__end_voice`,

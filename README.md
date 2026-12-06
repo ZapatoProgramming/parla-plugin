@@ -1,4 +1,4 @@
-# Claudoice
+# Parla-Plugin
 
 Conversa por voz con Claude Code. Escribe `/parla-plugin:converse`, elige **Hablar** y:
 
@@ -38,9 +38,9 @@ Con el plugin de Claude Code, `/parla-plugin:setup` instala todo esto por ti: so
 
 ### Clonar una voz (`f5tts`, `qwen3tts`)
 
-Claudoice **no trae ninguna voz de referencia**: cada quien usa la suya. Graba 5–12 s de tu voz (una sola persona, sin música ni ruido), guárdala como `voices/ref_5s.wav` en la carpeta de datos (o `src/voices_references/` en el repo) y escribe en `ref_5s.txt` lo que dices, palabra por palabra. Solo puedes usar la voz de otra persona si te ha dado permiso.
+Parla-Plugin **no trae ninguna voz de referencia**: cada quien usa la suya. Graba 5–12 s de tu voz (una sola persona, sin música ni ruido), guárdala como `voices/ref_5s.wav` en la carpeta de datos (o `src/voices_references/` en el repo) y escribe en `ref_5s.txt` lo que dices, palabra por palabra. Solo puedes usar la voz de otra persona si te ha dado permiso.
 
-Antes de clonarla, Claudoice le quita el ruido de fondo (zumbidos, siseo, golpes de aire en el micrófono) con ffmpeg y RNNoise: si no, el modelo copia el ruido junto con la voz y lo repite en cada frase. Tu archivo no se toca; la copia limpia se guarda en `~/.cache/parla-plugin/voices/` y se rehace si cambias el audio. Para usarlo tal cual, pon `PARLA_CLEAN_REF_AUDIO=false`.
+Antes de clonarla, Parla-Plugin le quita el ruido de fondo (zumbidos, siseo, golpes de aire en el micrófono) con ffmpeg y RNNoise: si no, el modelo copia el ruido junto con la voz y lo repite en cada frase. Tu archivo no se toca; la copia limpia se guarda en `~/.cache/parla-plugin/voices/` y se rehace si cambias el audio. Para usarlo tal cual, pon `PARLA_CLEAN_REF_AUDIO=false`.
 
 Los audios de referencia no se suben nunca a git: `.gitignore` los excluye y el plugin empaquetado no los incluye.
 
@@ -53,11 +53,11 @@ En Claude Code:
 /plugin install parla-plugin@parla-plugin
 ```
 
-Después escribe `/parla-plugin:setup` (o pídele a Claude **"configura Claudoice"**): comprueba lo que falta, te ayuda a elegir la voz, instala Node, `ffmpeg`, `whisper-cpp` y lo que pida esa voz, descarga el modelo de Whisper y escribe la configuración. Te pide permiso una vez, antes de instalar o descargar nada. Si no tienes Homebrew, es lo único que tendrás que hacer fuera de Claude Code: su instalador pide tu contraseña de administrador.
+Después escribe `/parla-plugin:setup` (o pídele a Claude **"configura Parla-Plugin"**): comprueba lo que falta, te ayuda a elegir la voz, instala Node, `ffmpeg`, `whisper-cpp` y lo que pida esa voz, descarga el modelo de Whisper y escribe la configuración. Te pide permiso una vez, antes de instalar o descargar nada. Si no tienes Homebrew, es lo único que tendrás que hacer fuera de Claude Code: su instalador pide tu contraseña de administrador.
 
 Cuando termine, escribe `/parla-plugin:converse`. No hace falta reiniciar Claude Code: el servidor relee la configuración al empezar cada conversación por voz. La primera vez, macOS te pedirá permiso de micrófono para tu app de terminal.
 
-El plugin ya trae el servidor compilado, sin `npm install`. Tu configuración vive fuera de él, en `~/.claude/plugins/data/parla-plugin-parla-plugin/`: `.env`, el `.venv` de los TTS de Python y `voices/` para F5-TTS. Así sobrevive a las actualizaciones (`/plugin marketplace update claudoice`).
+El plugin ya trae el servidor compilado, sin `npm install`. Tu configuración vive fuera de él, en `~/.claude/plugins/data/parla-plugin-parla-plugin/`: `.env`, el `.venv` de los TTS de Python y `voices/` para F5-TTS. Así sobrevive a las actualizaciones (`/plugin marketplace update parla-plugin`).
 
 ## Instalación desde el código
 
@@ -77,7 +77,7 @@ Desde el código, `.env`, `.venv` y `src/voices_references/` van en la raíz del
 claude --plugin-dir /ruta/a/Claudoice/plugins/claude-code
 ```
 
-`npm run build` regenera `plugins/claude-code/server/`: el servidor MCP y los hooks empaquetados con sus dependencias, más los scripts de Python. Commitea ese resultado para que la instalación desde GitHub lo reciba. Con `--plugin-dir`, la configuración no se lee de la raíz del repo sino de `~/.claude/plugins/data/claudoice-inline/`.
+`npm run build` regenera `plugins/claude-code/server/`: el servidor MCP y los hooks empaquetados con sus dependencias, más los scripts de Python. Commitea ese resultado para que la instalación desde GitHub lo reciba. Con `--plugin-dir`, la configuración no se lee de la raíz del repo sino de `~/.claude/plugins/data/parla-plugin-inline/`.
 
 ### Claude Code: permisos
 
@@ -103,7 +103,7 @@ La primera vez, macOS pedirá permiso de micrófono para tu app de terminal.
 
 ### OpenCode: conectar por MCP
 
-Después de completar la instalación y compilar Claudoice, registra el servidor desde el proyecto donde vas a usarlo:
+Después de completar la instalación y compilar Parla-Plugin, registra el servidor desde el proyecto donde vas a usarlo:
 
 ```sh
 opencode mcp add parla-plugin \
@@ -117,7 +117,7 @@ Configura STT/TTS en el `.env` de esa carpeta, o mediante las variables de entor
 
 Para una escucha de hasta 100 segundos y preguntas con varios intentos, aumenta el `timeout` del servidor a `900000` milisegundos en `opencode.json`. Si no quieres aprobar las herramientas de voz en cada vuelta, permite también `parla-plugin_start_voice`, `parla-plugin_end_voice`, `parla-plugin_listen`, `parla-plugin_speak` y `parla-plugin_ask` en la sección `permission`.
 
-Cierra y vuelve a abrir OpenCode después de registrar el servidor o recompilar Claudoice. En el chat escribe **`/parla-plugin:converse`**. OpenCode publica el prompt MCP `converse` con el nombre del servidor como prefijo.
+Cierra y vuelve a abrir OpenCode después de registrar el servidor o recompilar Parla-Plugin. En el chat escribe **`/parla-plugin:converse`**. OpenCode publica el prompt MCP `converse` con el nombre del servidor como prefijo.
 
 `timeout` está en milisegundos; los permisos del resto de herramientas siguen la configuración del proyecto.
 
