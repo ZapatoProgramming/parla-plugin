@@ -9,7 +9,7 @@ describe('createDotEnv', () => {
   let dir: string;
   let path: string;
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'parla-plugin-env-'));
+    dir = await mkdtemp(join(tmpdir(), 'vozalumbre-env-'));
     path = join(dir, '.env');
   });
   afterEach(async () => {

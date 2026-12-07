@@ -1,6 +1,6 @@
 # Arquitectura
 
-Parla-Plugin sigue **puertos y adaptadores** (arquitectura hexagonal). El objetivo: que cambiar el STT, el TTS, el micrófono, el reproductor o el host no obligue a reescribir la lógica de voz.
+Vozalumbre sigue **puertos y adaptadores** (arquitectura hexagonal). El objetivo: que cambiar el STT, el TTS, el micrófono, el reproductor o el host no obligue a reescribir la lógica de voz.
 
 ## Capas
 

@@ -13,7 +13,7 @@ let source: string;
 let cacheDir: string;
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'parla-plugin-voice-cleanup-'));
+  dir = await mkdtemp(join(tmpdir(), 'vozalumbre-voice-cleanup-'));
   source = join(dir, 'mi_voz.wav');
   cacheDir = join(dir, 'cache');
   await writeFile(source, 'voz con ruido');

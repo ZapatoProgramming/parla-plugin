@@ -1,6 +1,6 @@
-# Parla-Plugin
+# Vozalumbre
 
-Conversa por voz con Claude Code. Escribe `/parla-plugin:converse`, elige **Hablar** y:
+Conversa por voz con Claude Code. Escribe `/vozalumbre:converse`, elige **Hablar** y:
 
 1. El micrófono se abre, mide el ruido de la sala y suena un *tink*: ya te está escuchando. Habla todo lo que quieras; el *tink* no entra en la grabación.
 2. Cuando haces una pausa de unos 2 segundos, se corta la grabación.
@@ -14,7 +14,7 @@ Di **"salir"** o **"adiós"** para terminar (Esc siempre funciona). Si quieres u
 
 Cuando Claude necesita que decidas algo, te lee la pregunta con opciones numeradas ("Uno, Whisper local: gratis. Dos, ElevenLabs…"). Contesta como quieras: "la dos", "la primera", "la de ElevenLabs", "repite" o una respuesta libre.
 
-**Varios chats:** solo uno puede tener la voz. Si lanzas `/parla-plugin:converse` en un chat mientras otro la usa, Claude te pregunta por texto si quieres pausarla allí; si aceptas, el otro chat se detiene al instante y te avisa por texto. Para retomarla allí, vuelve a escribir `/parla-plugin:converse` en ese chat. Decir "salir" o cerrar el chat la libera.
+**Varios chats:** solo uno puede tener la voz. Si lanzas `/vozalumbre:converse` en un chat mientras otro la usa, Claude te pregunta por texto si quieres pausarla allí; si aceptas, el otro chat se detiene al instante y te avisa por texto. Para retomarla allí, vuelve a escribir `/vozalumbre:converse` en ese chat. Decir "salir" o cerrar el chat la libera.
 
 STT y TTS son intercambiables: ver [docs/ADAPTERS.md](docs/ADAPTERS.md).
 
@@ -26,7 +26,7 @@ Estado y puntos de extensión: [docs/AGENT_INTEGRATIONS.md](docs/AGENT_INTEGRATI
 
 ## Requisitos
 
-Con el plugin de Claude Code, `/parla-plugin:setup` instala todo esto por ti: solo necesitas macOS y [Homebrew](https://brew.sh) (si no lo tienes, el setup te dice cómo instalarlo).
+Con el plugin de Claude Code, `/vozalumbre:setup` instala todo esto por ti: solo necesitas macOS y [Homebrew](https://brew.sh) (si no lo tienes, el setup te dice cómo instalarlo).
 
 - macOS (usa `avfoundation` para el micrófono y `afplay` para el audio)
 - Node.js ≥ 22
@@ -38,9 +38,9 @@ Con el plugin de Claude Code, `/parla-plugin:setup` instala todo esto por ti: so
 
 ### Clonar una voz (`f5tts`, `qwen3tts`)
 
-Parla-Plugin **no trae ninguna voz de referencia**: cada quien usa la suya. Graba 5–12 s de tu voz (una sola persona, sin música ni ruido), guárdala como `voices/ref_5s.wav` en la carpeta de datos (o `src/voices_references/` en el repo) y escribe en `ref_5s.txt` lo que dices, palabra por palabra. Solo puedes usar la voz de otra persona si te ha dado permiso.
+Vozalumbre **no trae ninguna voz de referencia**: cada quien usa la suya. Graba 5–12 s de tu voz (una sola persona, sin música ni ruido), guárdala como `voices/ref_5s.wav` en la carpeta de datos (o `src/voices_references/` en el repo) y escribe en `ref_5s.txt` lo que dices, palabra por palabra. Solo puedes usar la voz de otra persona si te ha dado permiso.
 
-Antes de clonarla, Parla-Plugin le quita el ruido de fondo (zumbidos, siseo, golpes de aire en el micrófono) con ffmpeg y RNNoise: si no, el modelo copia el ruido junto con la voz y lo repite en cada frase. Tu archivo no se toca; la copia limpia se guarda en `~/.cache/parla-plugin/voices/` y se rehace si cambias el audio. Para usarlo tal cual, pon `PARLA_CLEAN_REF_AUDIO=false`.
+Antes de clonarla, Vozalumbre le quita el ruido de fondo (zumbidos, siseo, golpes de aire en el micrófono) con ffmpeg y RNNoise: si no, el modelo copia el ruido junto con la voz y lo repite en cada frase. Tu archivo no se toca; la copia limpia se guarda en `~/.cache/parla-plugin/voices/` y se rehace si cambias el audio. Para usarlo tal cual, pon `PARLA_CLEAN_REF_AUDIO=false`.
 
 Los audios de referencia no se suben nunca a git: `.gitignore` los excluye y el plugin empaquetado no los incluye.
 
@@ -49,15 +49,17 @@ Los audios de referencia no se suben nunca a git: `.gitignore` los excluye y el 
 En Claude Code:
 
 ```
-/plugin marketplace add ZapatoProgramming/parla-plugin
-/plugin install parla-plugin@parla-plugin
+/plugin marketplace add ZapatoProgramming/vozalumbre
+/plugin install vozalumbre@vozalumbre
 ```
 
-Después escribe `/parla-plugin:setup` (o pídele a Claude **"configura Parla-Plugin"**): comprueba lo que falta, te ayuda a elegir la voz, instala Node, `ffmpeg`, `whisper-cpp` y lo que pida esa voz, descarga el modelo de Whisper y escribe la configuración. Te pide permiso una vez, antes de instalar o descargar nada. Si no tienes Homebrew, es lo único que tendrás que hacer fuera de Claude Code: su instalador pide tu contraseña de administrador.
+Después escribe `/vozalumbre:setup` (o pídele a Claude **"configura Vozalumbre"**): comprueba lo que falta, te ayuda a elegir la voz, instala Node, `ffmpeg`, `whisper-cpp` y lo que pida esa voz, descarga el modelo de Whisper y escribe la configuración. Te pide permiso una vez, antes de instalar o descargar nada. Si no tienes Homebrew, es lo único que tendrás que hacer fuera de Claude Code: su instalador pide tu contraseña de administrador.
 
-Cuando termine, escribe `/parla-plugin:converse`. No hace falta reiniciar Claude Code: el servidor relee la configuración al empezar cada conversación por voz. La primera vez, macOS te pedirá permiso de micrófono para tu app de terminal.
+Cuando termine, escribe `/vozalumbre:converse`. No hace falta reiniciar Claude Code: el servidor relee la configuración al empezar cada conversación por voz. La primera vez, macOS te pedirá permiso de micrófono para tu app de terminal.
 
-El plugin ya trae el servidor compilado, sin `npm install`. Tu configuración vive fuera de él, en `~/.claude/plugins/data/parla-plugin-parla-plugin/`: `.env`, el `.venv` de los TTS de Python y `voices/` para F5-TTS. Así sobrevive a las actualizaciones (`/plugin marketplace update parla-plugin`).
+El plugin ya trae el servidor compilado, sin `npm install`. Tu configuración vive fuera de él, en `~/.claude/plugins/data/vozalumbre-vozalumbre/`: `.env`, el `.venv` de los TTS de Python y `voices/` para F5-TTS. Esa carpeta se conserva al actualizar Vozalumbre.
+
+Si ya usabas Parla-Plugin en Claude Code, desinstálalo desde la terminal con `claude plugin uninstall parla-plugin@parla-plugin --keep-data` para conservar su configuración. Después de instalar Vozalumbre, copia tu `.env` y tu carpeta `voices/` desde `~/.claude/plugins/data/parla-plugin-parla-plugin/` al directorio de datos de Vozalumbre antes de ejecutar `/vozalumbre:setup`. El setup puede reutilizar los modelos de Whisper descargados en `~/.cache/parla-plugin`. En OpenCode, registra el servidor con el nombre `vozalumbre` para que los comandos y permisos usen el prefijo nuevo.
 
 ## Instalación desde el código
 
@@ -74,10 +76,10 @@ Desde el código, `.env`, `.venv` y `src/voices_references/` van en la raíz del
 ### Claude Code: cargar el plugin desde esta carpeta
 
 ```sh
-claude --plugin-dir /ruta/a/Parla-Plugin/plugins/claude-code
+claude --plugin-dir /ruta/a/Vozalumbre/plugins/claude-code
 ```
 
-`npm run build` regenera `plugins/claude-code/server/`: el servidor MCP y los hooks empaquetados con sus dependencias, más los scripts de Python. Commitea ese resultado para que la instalación desde GitHub lo reciba. Con `--plugin-dir`, la configuración no se lee de la raíz del repo sino de `~/.claude/plugins/data/parla-plugin-inline/`.
+`npm run build` regenera `plugins/claude-code/server/`: el servidor MCP y los hooks empaquetados con sus dependencias, más los scripts de Python. Commitea ese resultado para que la instalación desde GitHub lo reciba. Con `--plugin-dir`, la configuración no se lee de la raíz del repo sino de `~/.claude/plugins/data/vozalumbre-inline/`.
 
 ### Claude Code: permisos
 
@@ -87,11 +89,11 @@ El comando concede sus herramientas de voz durante la conversación. Si aun así
 {
   "permissions": {
     "allow": [
-      "mcp__plugin_parla-plugin_parla-plugin__start_voice",
-      "mcp__plugin_parla-plugin_parla-plugin__end_voice",
-      "mcp__plugin_parla-plugin_parla-plugin__listen",
-      "mcp__plugin_parla-plugin_parla-plugin__speak",
-      "mcp__plugin_parla-plugin_parla-plugin__ask"
+      "mcp__plugin_vozalumbre_vozalumbre__start_voice",
+      "mcp__plugin_vozalumbre_vozalumbre__end_voice",
+      "mcp__plugin_vozalumbre_vozalumbre__listen",
+      "mcp__plugin_vozalumbre_vozalumbre__speak",
+      "mcp__plugin_vozalumbre_vozalumbre__ask"
     ]
   }
 }
@@ -103,21 +105,21 @@ La primera vez, macOS pedirá permiso de micrófono para tu app de terminal.
 
 ### OpenCode: conectar por MCP
 
-Después de completar la instalación y compilar Parla-Plugin, registra el servidor desde el proyecto donde vas a usarlo:
+Después de completar la instalación y compilar Vozalumbre, registra el servidor desde el proyecto donde vas a usarlo:
 
 ```sh
-opencode mcp add parla-plugin \
+opencode mcp add vozalumbre \
   --env PARLA_AGENT=opencode \
-  -- node /ruta/a/Parla-Plugin/dist/main.js
+  -- node /ruta/a/Vozalumbre/dist/main.js
 ```
 
-Sustituye `/ruta/a/Parla-Plugin` por la carpeta de esta instalación. Si `node` no está en el `PATH` de OpenCode, usa también la ruta absoluta de su ejecutable. El comando guarda la entrada en la configuración del proyecto; comprueba la conexión con `opencode mcp list`.
+Sustituye `/ruta/a/Vozalumbre` por la carpeta de esta instalación. Si `node` no está en el `PATH` de OpenCode, usa también la ruta absoluta de su ejecutable. El comando guarda la entrada en la configuración del proyecto; comprueba la conexión con `opencode mcp list`.
 
 Configura STT/TTS en el `.env` de esa carpeta, o mediante las variables de entorno del servidor. El `.env` no se busca en el proyecto desde el que abres OpenCode. Las variables ya definidas tienen prioridad.
 
-Para una escucha de hasta 100 segundos y preguntas con varios intentos, aumenta el `timeout` del servidor a `900000` milisegundos en `opencode.json`. Si no quieres aprobar las herramientas de voz en cada vuelta, permite también `parla-plugin_start_voice`, `parla-plugin_end_voice`, `parla-plugin_listen`, `parla-plugin_speak` y `parla-plugin_ask` en la sección `permission`.
+Para una escucha de hasta 100 segundos y preguntas con varios intentos, aumenta el `timeout` del servidor a `900000` milisegundos en `opencode.json`. Si no quieres aprobar las herramientas de voz en cada vuelta, permite también `vozalumbre_start_voice`, `vozalumbre_end_voice`, `vozalumbre_listen`, `vozalumbre_speak` y `vozalumbre_ask` en la sección `permission`.
 
-Cierra y vuelve a abrir OpenCode después de registrar el servidor o recompilar Parla-Plugin. En el chat escribe **`/parla-plugin:converse`**. OpenCode publica el prompt MCP `converse` con el nombre del servidor como prefijo.
+Cierra y vuelve a abrir OpenCode después de registrar el servidor o recompilar Vozalumbre. En el chat escribe **`/vozalumbre:converse`**. OpenCode publica el prompt MCP `converse` con el nombre del servidor como prefijo.
 
 `timeout` está en milisegundos; los permisos del resto de herramientas siguen la configuración del proyecto.
 
@@ -128,10 +130,10 @@ El plugin nativo integra la voz con el editor de OpenCode: cada conversación ti
 Después de `npm run build`, instala el plugin local desde el proyecto donde vas a usarlo:
 
 ```sh
-opencode plugin /ruta/a/Parla-Plugin
+opencode plugin /ruta/a/Vozalumbre
 ```
 
-OpenCode detecta la exportación `./tui` del paquete y guarda el plugin en `.opencode/tui.json`. Sustituye `/ruta/a/Parla-Plugin` por la carpeta de esta instalación. Si OpenCode no encuentra Node en su propio `PATH`, añade `nodeBinary` a la entrada generada. Reinicia OpenCode después de instalar o recompilar. En el chat, `/parla-plugin` o `/parla-plugin:converse` activa y desactiva el modo; `/parla-plugin-stop` lo termina explícitamente. El servidor MCP del apartado anterior sigue disponible para hosts que no admitan plugins TUI.
+OpenCode detecta la exportación `./tui` del paquete y guarda el plugin en `.opencode/tui.json`. Sustituye `/ruta/a/Vozalumbre` por la carpeta de esta instalación. Si OpenCode no encuentra Node en su propio `PATH`, añade `nodeBinary` a la entrada generada. Reinicia OpenCode después de instalar o recompilar. En el chat, `/vozalumbre` o `/vozalumbre:converse` activa y desactiva el modo; `/vozalumbre-stop` lo termina explícitamente. El servidor MCP del apartado anterior sigue disponible para hosts que no admitan plugins TUI.
 
 ### Escribir y hablar
 
@@ -139,7 +141,7 @@ En el plugin TUI nativo, escribir en el cuadro pausa el micrófono sin liberar l
 
 ## Configuración (`.env`)
 
-El `.env` está en `~/.claude/plugins/data/parla-plugin-parla-plugin/` con el plugin instalado, y en la raíz del repo si lo ejecutas desde el código. Las variables del shell tienen prioridad. El servidor lo relee al empezar cada conversación por voz (`start_voice`): un cambio vale en la siguiente, sin reiniciar nada.
+El `.env` está en `~/.claude/plugins/data/vozalumbre-vozalumbre/` con el plugin instalado, y en la raíz del repo si lo ejecutas desde el código. Las variables del shell tienen prioridad. El servidor lo relee al empezar cada conversación por voz (`start_voice`): un cambio vale en la siguiente, sin reiniciar nada.
 
 | Variable | Por defecto | Qué hace |
 |---|---|---|
@@ -183,13 +185,13 @@ El `.env` está en `~/.claude/plugins/data/parla-plugin-parla-plugin/` con el pl
 
 ## Solución de problemas
 
-- **`plugin:parla-plugin:parla-plugin` no conecta en `/mcp`**: casi siempre falta Node.js 22 o superior; el log del servidor lo dice. Escribe `/parla-plugin:setup` y, cuando termine, reconéctalo en `/mcp`.
+- **`plugin:vozalumbre:vozalumbre` no conecta en `/mcp`**: casi siempre falta Node.js 22 o superior; el log del servidor lo dice. Escribe `/vozalumbre:setup` y, cuando termine, reconéctalo en `/mcp`.
 - **`[MIC_UNAVAILABLE] … silencio absoluto`**: el error dice de qué entrada está grabando y cuáles hay. Si no es la que esperabas, elige otra al empezar la conversación (con `PARLA_MIC_DEVICE=ask`), cámbiala en Ajustes del Sistema → Sonido → Entrada o fija `PARLA_MIC_DEVICE`; un dispositivo virtual como el de Teams o OBS entrega silencio digital. Si la entrada es la correcta, da permiso de micrófono a tu terminal en Ajustes del Sistema → Privacidad y seguridad → Micrófono y reiníciala.
 - **`[MIC_UNAVAILABLE] … dejó de enviar audio`**: el micrófono no entregó audio en 5 s, casi siempre porque se desconectó. Con `PARLA_MIC_DEVICE=ask`, Claude pregunta por otro sin cortar la conversación.
-- **`[MODEL_MISSING]`**: `/parla-plugin:setup`, o `npm run download-model` desde el código.
+- **`[MODEL_MISSING]`**: `/vozalumbre:setup`, o `npm run download-model` desde el código.
 - **Transcribe frases que no dijiste** ("Subtítulos por Amara.org", "La Iglesia de Jesucristo…"): Whisper recibió audio sin voz. Ejecuta `npm run download-model` para descargar el modelo de VAD y reinicia la conversación.
 - **Nunca detecta que terminaste**: hay mucho ruido de fondo; baja `PARLA_SILENCE_MS` o usa unos auriculares con micro.
-- **`[CONFIG_INVALID] Falta ELEVENLABS_API_KEY`**: aún no configuraste la voz. Escribe `/parla-plugin:setup`, o rellena `.env` o usa `PARLA_TTS=macos-say`.
+- **`[CONFIG_INVALID] Falta ELEVENLABS_API_KEY`**: aún no configuraste la voz. Escribe `/vozalumbre:setup`, o rellena `.env` o usa `PARLA_TTS=macos-say`.
 - **`kokoro-server se cerró al arrancar`**: el mensaje trae el final del error de Python. Lo habitual es `No module named 'kokoro'` (instálalo en el `.venv` o apunta `KOKORO_PYTHON` al Python correcto) o una voz inexistente en `KOKORO_VOICE`.
 - **`kokoro-server no terminó de cargar el modelo`** la primera vez: la descarga (~313 MB) no cupo en los 2 minutos de arranque. Descárgalo antes con `<python del .venv> scripts/kokoro-server.py --download-only --voice <tu voz>` (en el plugin, `server/scripts/`).
 - **`f5tts-server no terminó de cargar el modelo`**: la primera vez descarga ~1,4 GB. Descárgalo antes con `<python del .venv> scripts/f5tts-server.py --download-only` (en el plugin, `server/scripts/`).

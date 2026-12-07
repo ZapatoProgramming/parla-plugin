@@ -19,7 +19,7 @@ export interface OpenCodeVoiceBridge extends NativeVoice {
 
 /** Un proceso privado por conversación nativa: no usa el MCP compartido del proyecto. */
 export async function connectVoiceBridge(directory: string, nodeBinary = 'node', signal?: AbortSignal): Promise<OpenCodeVoiceBridge> {
-  const client = new Client({ name: 'parla-plugin-opencode-tui', version: '0.1.0' });
+  const client = new Client({ name: 'vozalumbre-opencode-tui', version: '0.1.0' });
   const transport = new StdioClientTransport({
     command: nodeBinary,
     args: [fileURLToPath(new URL('../../main.js', import.meta.url))],
@@ -38,7 +38,7 @@ export async function connectVoiceBridge(directory: string, nodeBinary = 'node',
     await connecting;
   } catch (error) {
     await transport.close();
-    throw new Error(`No se pudo iniciar Parla-Plugin. ${stderr.trim() || String(error)}`, { cause: error });
+    throw new Error(`No se pudo iniciar Vozalumbre. ${stderr.trim() || String(error)}`, { cause: error });
   }
 
   async function call<T>(name: string, args: Record<string, unknown>, schema: z.ZodType<T>, signal?: AbortSignal): Promise<T> {

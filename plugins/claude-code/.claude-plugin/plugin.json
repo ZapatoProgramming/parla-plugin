@@ -1,12 +1,12 @@
 {
-  "name": "parla-plugin",
-  "version": "0.9.1",
-  "description": "Conversa por voz con Claude Code: escucha con Whisper local y responde con ElevenLabs, Kokoro, F5-TTS o la voz de macOS. Tras instalarlo, escribe /parla-plugin:setup: instala y configura lo que falta.",
+  "name": "vozalumbre",
+  "version": "0.10.0",
+  "description": "Conversa por voz con Claude Code: escucha con Whisper local y responde con ElevenLabs, Kokoro, F5-TTS o la voz de macOS. Tras instalarlo, escribe /vozalumbre:setup: instala y configura lo que falta.",
   "author": {
     "name": "ZapatoProgramming"
   },
-  "homepage": "https://github.com/ZapatoProgramming/parla-plugin",
-  "repository": "https://github.com/ZapatoProgramming/parla-plugin",
+  "homepage": "https://github.com/ZapatoProgramming/vozalumbre",
+  "repository": "https://github.com/ZapatoProgramming/vozalumbre",
   "keywords": [
     "voice",
     "voz",

@@ -13,7 +13,7 @@ const lockAs = (label: string, pid: number, extra: FileLockDeps = {}) =>
   fileSessionLock({ path, label }, { id: `id-${label}`, pid, now: () => 5_000, isAlive: (p) => alive.has(p), ...extra });
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'parla-plugin-lock-'));
+  dir = await mkdtemp(join(tmpdir(), 'vozalumbre-lock-'));
   path = join(dir, 'nested', 'voice.lock');
   alive.clear();
   alive.add(101).add(202);

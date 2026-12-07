@@ -33,8 +33,8 @@ export const claudeCodeAgent: AgentProfile = {
   id: 'claude-code',
   displayName: 'Claude Code',
   assistantLabel: 'Claude',
-  converseCommand: '/parla-plugin:converse',
-  toolPrefix: 'mcp__plugin_parla-plugin_parla-plugin__',
+  converseCommand: '/vozalumbre:converse',
+  toolPrefix: 'mcp__plugin_vozalumbre_vozalumbre__',
   transcriptDisplay: 'host',
   projectDirectoryEnv: 'CLAUDE_PROJECT_DIR',
   hostInputControl: false,
@@ -46,7 +46,7 @@ export const opencodeAgent: AgentProfile = {
   id: 'opencode',
   displayName: 'OpenCode',
   assistantLabel: 'Asistente',
-  toolPrefix: 'parla-plugin_',
+  toolPrefix: 'vozalumbre_',
   transcriptDisplay: 'assistant',
 };
 

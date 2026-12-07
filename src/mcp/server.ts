@@ -22,7 +22,7 @@ import {
   transcriptPathInputShape,
 } from './schemas.js';
 
-export const SERVER_NAME = 'parla-plugin';
+export const SERVER_NAME = 'vozalumbre';
 /** Lo que se anuncia si quien compone el servidor no dice su versión. */
 const UNKNOWN_VERSION = '0.0.0';
 

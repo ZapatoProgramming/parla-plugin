@@ -12,7 +12,7 @@ const out = join(plugin, 'server');
 const dist = join(root, 'dist');
 
 const entries = {
-  'parla-plugin.mjs': join(dist, 'main.js'),
+  'vozalumbre.mjs': join(dist, 'main.js'),
   'pre-tool.mjs': join(dist, 'agents', 'claude-code', 'pre-tool-main.js'),
   'echo.mjs': join(dist, 'agents', 'claude-code', 'echo-main.js'),
   'narrate.mjs': join(dist, 'agents', 'claude-code', 'narrate-main.js'),
@@ -55,7 +55,7 @@ writeFileSync(
   join(out, 'package.json'),
   `${JSON.stringify(
     {
-      name: 'parla-plugin-server',
+      name: 'vozalumbre-server',
       private: true,
       version,
       type: 'module',

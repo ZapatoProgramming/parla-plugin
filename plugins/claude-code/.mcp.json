@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "parla-plugin": {
+    "vozalumbre": {
       "command": "sh",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/server/run-node.sh", "${CLAUDE_PLUGIN_ROOT}/server/parla-plugin.mjs"],
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/run-node.sh", "${CLAUDE_PLUGIN_ROOT}/server/vozalumbre.mjs"],
       "env": {
         "PARLA_AGENT": "claude-code",
         "PARLA_DATA_DIR": "${CLAUDE_PLUGIN_DATA}"

@@ -22,8 +22,8 @@ const hooks = readJson('plugins/claude-code/hooks/hooks.json');
 const pkg = readJson('package.json');
 
 describe('el plugin de Claude Code', () => {
-  it('se llama parla-plugin, como el paquete y su marketplace', () => {
-    expect(plugin.name).toBe('parla-plugin');
+  it('se llama vozalumbre, como el paquete y su marketplace', () => {
+    expect(plugin.name).toBe('vozalumbre');
     expect(pkg.name).toBe(plugin.name);
     expect(marketplace.name).toBe(plugin.name);
     expect(marketplace.plugins.map((entry: { name: string }) => entry.name)).toEqual([plugin.name]);
@@ -35,7 +35,7 @@ describe('el plugin de Claude Code', () => {
 
   it('lanza el servidor empaquetado que genera npm run build', () => {
     const [, entry] = mcp.mcpServers[SERVER_NAME].args as string[];
-    expect(entry).toBe('${CLAUDE_PLUGIN_ROOT}/server/parla-plugin.mjs');
+    expect(entry).toBe('${CLAUDE_PLUGIN_ROOT}/server/vozalumbre.mjs');
     expect(existsSync(repo(`plugins/claude-code/${entry!.replace('${CLAUDE_PLUGIN_ROOT}/', '')}`))).toBe(true);
   });
 

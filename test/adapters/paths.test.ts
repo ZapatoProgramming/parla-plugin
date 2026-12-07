@@ -10,7 +10,7 @@ describe('findPackageRoot', () => {
   });
 
   it('se queda en la carpeta del servidor empaquetado, que trae su propio package.json', () => {
-    const server = '/cache/parla-plugin/parla-plugin/0.1.0/server';
+    const server = '/cache/vozalumbre/vozalumbre/0.1.0/server';
     expect(findPackageRoot(server, withPackageJsonIn(server, '/cache'))).toBe(server);
   });
 
@@ -23,14 +23,14 @@ describe('readPackageVersion', () => {
   it('lee la versión del package.json de la raíz', () => {
     const read = (path: string) => {
       expect(path).toBe(join('/repo', 'package.json'));
-      return JSON.stringify({ name: 'parla-plugin', version: '1.2.3' });
+      return JSON.stringify({ name: 'vozalumbre', version: '1.2.3' });
     };
     expect(readPackageVersion('/repo', read)).toBe('1.2.3');
   });
 
   it('sin package.json legible, o sin versión, no inventa ninguna', () => {
     expect(readPackageVersion('/repo', () => { throw new Error('ENOENT'); })).toBeUndefined();
-    expect(readPackageVersion('/repo', () => '{"name":"parla-plugin"}')).toBeUndefined();
+    expect(readPackageVersion('/repo', () => '{"name":"vozalumbre"}')).toBeUndefined();
     expect(readPackageVersion('/repo', () => 'no es json')).toBeUndefined();
   });
 });
@@ -47,7 +47,7 @@ describe('resolveDataLayout', () => {
   });
 
   it('con PARLA_DATA_DIR guarda .env, .venv y voces en esa carpeta', () => {
-    const data = '/Users/u/.claude/plugins/data/parla-plugin-parla-plugin';
+    const data = '/Users/u/.claude/plugins/data/vozalumbre-vozalumbre';
     expect(resolveDataLayout({ PARLA_DATA_DIR: data }, '/cache/server')).toEqual({
       plugin: true,
       root: data,
@@ -66,9 +66,9 @@ describe('resolveDataLayout', () => {
 describe('setupHint', () => {
   const repoFix = 'Descárgalo con: npm run download-model';
 
-  it('en el plugin remite a /parla-plugin:setup, porque no hay repo ni npm', () => {
+  it('en el plugin remite a /vozalumbre:setup, porque no hay repo ni npm', () => {
     const plugin = resolveDataLayout({ PARLA_DATA_DIR: '/data' }, '/cache/server');
-    expect(setupHint('descargarlo', repoFix, plugin)).toBe('Escribe /parla-plugin:setup para descargarlo');
+    expect(setupHint('descargarlo', repoFix, plugin)).toBe('Escribe /vozalumbre:setup para descargarlo');
   });
 
   it('desde el código da el comando del repo', () => {

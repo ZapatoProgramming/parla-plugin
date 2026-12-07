@@ -1,6 +1,6 @@
 {
-  "name": "parla-plugin",
-  "version": "0.9.1",
+  "name": "vozalumbre",
+  "version": "0.10.0",
   "description": "Voz para agentes de programación mediante MCP: STT, TTS e integración con el agente intercambiables.",
   "type": "module",
   "types": "./dist/index.d.ts",
@@ -19,7 +19,7 @@
     }
   },
   "bin": {
-    "parla-plugin": "./dist/main.js"
+    "vozalumbre": "./dist/main.js"
   },
   "files": [
     "dist",

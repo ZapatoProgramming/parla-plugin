@@ -7,7 +7,7 @@ import { connectVoiceBridge, type OpenCodeVoiceBridge } from './bridge.js';
 import { spokenText } from './spoken-text.js';
 
 const ACTIVATION_PROMPT = [
-  'He activado el modo conversación de Parla-Plugin en este chat.',
+  'He activado el modo conversación de Vozalumbre en este chat.',
   'Responde de forma breve y directa, normalmente en 1–3 frases, salvo que pida más detalle.',
   'Usa el tono de JARVIS: sereno, competente, cortés y con ingenio discreto. Tráteme de usted.',
   'Puedo hablar o escribir en el mismo cuadro de entrada. El plugin convierte la voz en mensajes normales y lee tus respuestas al terminar.',
@@ -32,7 +32,7 @@ interface ActiveConversation {
 
 const tui: TuiPlugin = async (api, options) => {
   if (!api.slots || !api.ui.Prompt || !api.keymap) {
-    throw new Error('Parla-Plugin requiere la API TUI de OpenCode 1.18.31 o posterior.');
+    throw new Error('Vozalumbre requiere la API TUI de OpenCode 1.18.31 o posterior.');
   }
   const nodeBinary = typeof options?.nodeBinary === 'string' ? options.nodeBinary : 'node';
   const [editor, setEditor] = createSignal<Editor>();
@@ -40,9 +40,9 @@ const tui: TuiPlugin = async (api, options) => {
   let starting: AbortController | undefined;
   let pendingSubmit: { sessionID: string; complete: () => void; cancel: () => void } | undefined;
 
-  const notice = (message: string) => api.ui.toast({ title: 'Parla-Plugin', message, variant: 'info' });
+  const notice = (message: string) => api.ui.toast({ title: 'Vozalumbre', message, variant: 'info' });
   const report = (error: unknown) => {
-    if (!api.lifecycle.signal.aborted) api.ui.toast({ title: 'Parla-Plugin', message: messageOf(error), variant: 'error' });
+    if (!api.lifecycle.signal.aborted) api.ui.toast({ title: 'Vozalumbre', message: messageOf(error), variant: 'error' });
   };
   const currentSession = () => {
     const route = api.route.current;
@@ -234,7 +234,7 @@ const tui: TuiPlugin = async (api, options) => {
     });
   }
 
-  /** Sin micrófono elegido Parla-Plugin no escucha: se pregunta en un diálogo, nunca por voz. */
+  /** Sin micrófono elegido Vozalumbre no escucha: se pregunta en un diálogo, nunca por voz. */
   function chooseMicrophone(choice: MicrophoneChoice, signal: AbortSignal): Promise<string | undefined> {
     return new Promise((resolve) => {
       let done = false;
@@ -265,7 +265,7 @@ const tui: TuiPlugin = async (api, options) => {
   async function toggle() {
     api.ui.dialog.clear();
     const input = editor();
-    if (/^\/parla-plugin(?::converse|-stop)?\s*$/.test(input?.ref.current.input ?? '')) input?.ref.reset();
+    if (/^\/vozalumbre(?::converse|-stop)?\s*$/.test(input?.ref.current.input ?? '')) input?.ref.reset();
     if (active() || starting) {
       await stop();
       notice('Modo conversación desactivado.');
@@ -307,7 +307,7 @@ const tui: TuiPlugin = async (api, options) => {
         const selected = name ? await bridge.selectMicrophone(name) : undefined;
         if (selected?.status !== 'ok') {
           await bridge.end();
-          if (name) notice(`${name} ya no está conectado. Vuelva a activar /parla-plugin para elegir otro.`);
+          if (name) notice(`${name} ya no está conectado. Vuelva a activar /vozalumbre para elegir otro.`);
           return;
         }
       }
@@ -318,7 +318,7 @@ const tui: TuiPlugin = async (api, options) => {
         voice: bridge,
         sendText: (text) => sendText(id, text),
         onError: report,
-        onPaused: () => notice('Otra conversación tomó la voz. Use /parla-plugin para retomarla.'),
+        onPaused: () => notice('Otra conversación tomó la voz. Use /vozalumbre para retomarla.'),
         chooseMicrophone,
       });
       conversation.submitted();
@@ -337,7 +337,7 @@ const tui: TuiPlugin = async (api, options) => {
         }
       });
       await sendText(id, ACTIVATION_PROMPT);
-      notice('Modo conversación activo. Escribir pausa el micro; /parla-plugin lo desactiva.');
+      notice('Modo conversación activo. Escribir pausa el micro; /vozalumbre lo desactiva.');
     } catch (error) {
       if (!signal.aborted) report(error);
       if (handedOff) await stop();
@@ -350,13 +350,13 @@ const tui: TuiPlugin = async (api, options) => {
   api.keymap.registerLayer({
     commands: [
       {
-        name: 'parla-plugin.toggle', title: 'Activar/desactivar conversación por voz', category: 'Parla-Plugin',
-        namespace: 'palette', slashName: 'parla-plugin', slashAliases: ['parla-plugin:converse'],
+        name: 'vozalumbre.toggle', title: 'Activar/desactivar conversación por voz', category: 'Vozalumbre',
+        namespace: 'palette', slashName: 'vozalumbre', slashAliases: ['vozalumbre:converse'],
         run: () => { void toggle().catch(report); },
       },
       {
-        name: 'parla-plugin.stop', title: 'Terminar conversación por voz', category: 'Parla-Plugin',
-        namespace: 'palette', slashName: 'parla-plugin-stop',
+        name: 'vozalumbre.stop', title: 'Terminar conversación por voz', category: 'Vozalumbre',
+        namespace: 'palette', slashName: 'vozalumbre-stop',
         run: () => { api.ui.dialog.clear(); void stop().then(() => notice('Modo conversación desactivado.')).catch(report); },
       },
     ],
@@ -368,4 +368,4 @@ const tui: TuiPlugin = async (api, options) => {
   });
 };
 
-export default { id: 'parla-plugin.voice', tui } satisfies TuiPluginModule;
+export default { id: 'vozalumbre.voice', tui } satisfies TuiPluginModule;

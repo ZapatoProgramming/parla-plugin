@@ -181,7 +181,7 @@ export async function listAvfoundationInputs(
   return inputs;
 }
 
-/** Qué está grabando Parla-Plugin y qué más hay disponible: el texto que acompaña a un micrófono mudo. */
+/** Qué está grabando Vozalumbre y qué más hay disponible: el texto que acompaña a un micrófono mudo. */
 export async function describeMicInput(
   device: string,
   config: Pick<FfmpegMicConfig, 'binary'> = {},
@@ -190,5 +190,5 @@ export async function describeMicInput(
   const inputs = await listAvfoundationInputs(config, deps);
   const listed = inputs.map(({ index, name }) => `[${index}] ${name}`).join(', ');
   const detected = listed ? `Entradas detectadas: ${listed}.` : 'No he podido listar las entradas de audio.';
-  return `Parla-Plugin graba de "${device}". ${detected}`;
+  return `Vozalumbre graba de "${device}". ${detected}`;
 }

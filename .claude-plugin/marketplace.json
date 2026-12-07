@@ -1,5 +1,5 @@
 {
-  "name": "parla-plugin",
+  "name": "vozalumbre",
   "owner": {
     "name": "ZapatoProgramming"
   },
@@ -8,7 +8,7 @@
   },
   "plugins": [
     {
-      "name": "parla-plugin",
+      "name": "vozalumbre",
       "source": "./plugins/claude-code",
       "description": "Conversa por voz con Claude Code: Whisper local + ElevenLabs, Kokoro, F5-TTS o la voz de macOS."
     }

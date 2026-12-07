@@ -1,7 +1,7 @@
 #!/bin/sh
 # Lanza con Node un script del plugin de Claude Code: el servidor MCP o un hook. Uso: sh run-node.sh <script.mjs> [args]
 #
-# Claude Code no necesita Node, y pudo arrancar antes de que /parla-plugin:setup instalara Homebrew o Node, o sin el PATH
+# Claude Code no necesita Node, y pudo arrancar antes de que /vozalumbre:setup instalara Homebrew o Node, o sin el PATH
 # de la shell (un editor abierto desde el Dock). Por eso se busca también en las rutas de Homebrew, que quedan en el
 # PATH de lo que lanza el servidor (ffmpeg, whisper-server), y en las de los gestores de versiones habituales.
 # Sin un `node` válido, el error explica qué hacer.
@@ -24,8 +24,8 @@ for candidate in "$(command -v node 2>/dev/null)" /opt/homebrew/bin/node /usr/lo
 done
 
 if [ -n "$found" ]; then
-  echo "[parla-plugin] Parla-Plugin necesita Node.js $MIN_MAJOR o superior y solo encontré $found. Escribe /parla-plugin:setup en Claude Code para actualizarlo." >&2
+  echo "[vozalumbre] Vozalumbre necesita Node.js $MIN_MAJOR o superior y solo encontré $found. Escribe /vozalumbre:setup en Claude Code para actualizarlo." >&2
 else
-  echo "[parla-plugin] Parla-Plugin necesita Node.js $MIN_MAJOR o superior y no lo encontré. Escribe /parla-plugin:setup en Claude Code para instalarlo." >&2
+  echo "[vozalumbre] Vozalumbre necesita Node.js $MIN_MAJOR o superior y no lo encontré. Escribe /vozalumbre:setup en Claude Code para instalarlo." >&2
 fi
 exit 1

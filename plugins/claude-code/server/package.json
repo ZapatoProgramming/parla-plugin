@@ -1,7 +1,7 @@
 {
-  "name": "parla-plugin-server",
+  "name": "vozalumbre-server",
   "private": true,
-  "version": "0.9.1",
+  "version": "0.10.0",
   "type": "module",
   "description": "Generado por scripts/bundle-plugin.mjs. No lo edites."
 }

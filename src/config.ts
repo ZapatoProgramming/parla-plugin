@@ -18,7 +18,7 @@ export interface DotEnv {
 
 /**
  * El .env de la raíz del repo o, en el plugin de Claude Code, el de su carpeta de datos. El proceso puede arrancar con
- * cualquier cwd. Se relee al empezar cada conversación: lo que escribe /parla-plugin:setup vale sin reiniciar el servidor.
+ * cualquier cwd. Se relee al empezar cada conversación: lo que escribe /vozalumbre:setup vale sin reiniciar el servidor.
  */
 export function createDotEnv(path: string = DATA_LAYOUT.envFile, env: Record<string, string | undefined> = process.env): DotEnv {
   const inherited = new Set(Object.keys(env));
@@ -86,7 +86,7 @@ export function parseAppConfig(env: Env): AppConfig {
     keepWarmMinutes: readEnv(env, 'PARLA_KEEP_WARM_MINUTES'),
   });
   if (!parsed.success) {
-    throw new VoiceError('CONFIG_INVALID', `Configuración inválida de Parla-Plugin:\n${z.prettifyError(parsed.error)}`);
+    throw new VoiceError('CONFIG_INVALID', `Configuración inválida de Vozalumbre:\n${z.prettifyError(parsed.error)}`);
   }
   const { cueSound, keepWarmMinutes, ...rest } = parsed.data;
   return {

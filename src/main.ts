@@ -62,7 +62,7 @@ async function main(): Promise<void> {
 }
 
 // stdout pertenece al protocolo MCP: todo log va a stderr.
-const log = (message: string) => console.error(`[parla-plugin] ${message}`);
+const log = (message: string) => console.error(`[vozalumbre] ${message}`);
 
 main().catch((error: unknown) => {
   log(messageOf(error));

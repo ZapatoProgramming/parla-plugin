@@ -14,7 +14,7 @@ describe('createVoiceApp', () => {
   const apps: VoiceApp[] = [];
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'parla-plugin-app-'));
+    dir = mkdtempSync(join(tmpdir(), 'vozalumbre-app-'));
   });
 
   afterEach(async () => {

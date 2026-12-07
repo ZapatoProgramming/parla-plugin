@@ -6,7 +6,7 @@ import { createConversationPrompt, createServerInstructions } from '../../src/co
 
 describe('conversación compartida entre agentes', () => {
   it('publica el módulo TUI con el contrato que carga OpenCode', () => {
-    expect(opencodeTui.id).toBe('parla-plugin.voice');
+    expect(opencodeTui.id).toBe('vozalumbre.voice');
     expect('server' in opencodeTui).toBe(false);
     expect(typeof opencodeTui.tui).toBe('function');
   });
@@ -14,15 +14,15 @@ describe('conversación compartida entre agentes', () => {
   it('conserva el comando, los permisos y la presentación con hook de Claude Code', () => {
     const command = createClaudeConverseCommand();
     expect(command).toMatch(/^---\ndescription:/);
-    expect(command).toContain('allowed-tools: mcp__plugin_parla-plugin_parla-plugin__start_voice');
-    expect(command).toContain('mcp__plugin_parla-plugin_parla-plugin__set_microphone');
+    expect(command).toContain('allowed-tools: mcp__plugin_vozalumbre_vozalumbre__start_voice');
+    expect(command).toContain('mcp__plugin_vozalumbre_vozalumbre__set_microphone');
     expect(command).toContain('## Micrófono');
     expect(command).toContain('**Claude:**');
     expect(command).toContain('No lo repitas por texto: el plugin ya lo muestra en la terminal.');
-    expect(command).toContain('Escriba /parla-plugin:converse para retomarla.');
+    expect(command).toContain('Escriba /vozalumbre:converse para retomarla.');
     expect(command).toContain('$ARGUMENTS');
     expect(createServerInstructions(claudeCodeAgent)).toContain('no las dupliques');
-    expect(createServerInstructions(claudeCodeAgent)).toMatch(/^Parla-Plugin da voz al asistente/);
+    expect(createServerInstructions(claudeCodeAgent)).toMatch(/^Vozalumbre da voz al asistente/);
   });
 
   it('explica que speak devuelve al momento y, en Claude Code, cómo describir los pasos que se narran', () => {
@@ -67,7 +67,7 @@ describe('conversación compartida entre agentes', () => {
     const instructions = createServerInstructions(agent);
     for (const text of [prompt, instructions]) {
       expect(text).not.toContain('**Claude:**');
-      expect(text).not.toContain('/parla-plugin:converse');
+      expect(text).not.toContain('/vozalumbre:converse');
       expect(text).not.toContain('mcp__plugin_');
       expect(text).not.toContain('el plugin ya lo muestra');
       expect(text).toContain('**Tú:**');
@@ -77,7 +77,7 @@ describe('conversación compartida entre agentes', () => {
 
   it('usa los nombres publicados por OpenCode y conserva la personalidad y los avisos de trabajo', () => {
     const prompt = createConversationPrompt(opencodeAgent, 'Hábleme en inglés.');
-    expect(prompt).toContain('`listen` → `parla-plugin_listen`');
+    expect(prompt).toContain('`listen` → `vozalumbre_listen`');
     expect(prompt).toContain('JARVIS');
     expect(prompt).toContain('## Avisos de trabajo largo');
     expect(prompt).toContain('listenAfter: false');

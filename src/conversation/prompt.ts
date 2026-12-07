@@ -4,7 +4,7 @@ export const VOICE_TOOL_NAMES = ['start_voice', 'end_voice', 'listen', 'speak', 
 
 export function createServerInstructions(agent: AgentProfile = genericAgent): string {
   return [
-    'Parla-Plugin da voz al asistente: `listen` escucha al usuario por el micrófono, `speak` le responde en voz alta y `ask` le hace una pregunta con opciones.',
+    'Vozalumbre da voz al asistente: `listen` escucha al usuario por el micrófono, `speak` le responde en voz alta y `ask` le hace una pregunta con opciones.',
     'Durante una conversación por voz responde de forma breve y directa (1–3 frases): sin introducciones, sin resúmenes finales y sin detalles que no se hayan pedido. Si el usuario pide más detalle, amplía solo esa respuesta.',
     'Pasa a `speak` solo texto plano pensado para oírse: sin markdown, código, rutas, URLs ni listas. Si hay código, muéstralo en el texto de la respuesta y en voz di únicamente qué hace.',
     'Durante una conversación por voz, cuando necesites que el usuario elija entre opciones usa `ask` (una pregunta por llamada), nunca un selector de la terminal.',
@@ -43,14 +43,14 @@ Si llega otra cosa que decir, el paso viejo se descarta solo.
     : 'Cuando el resultado incluya `text`, muestra lo que dijo el usuario como **Tú:** <text>.';
   const resume = agent.converseCommand
     ? `Escriba ${agent.converseCommand} para retomarla.`
-    : 'Vuelva a iniciar el prompt converse de Parla-Plugin para retomarla.';
+    : 'Vuelva a iniciar el prompt converse de Vozalumbre para retomarla.';
   const tools = VOICE_TOOL_NAMES.map((name) => `- \`${name}\` → \`${agent.toolPrefix}${name}\``).join('\n');
 
   return `Entra en modo conversación por voz con el usuario y mantenlo hasta que pida salir.
 
 ## Herramientas del host
 
-En las instrucciones se usan nombres cortos. Invoca las herramientas de Parla-Plugin con estos nombres en ${agent.displayName} (si el cliente les añade otro prefijo, usa los nombres publicados por él):
+En las instrucciones se usan nombres cortos. Invoca las herramientas de Vozalumbre con estos nombres en ${agent.displayName} (si el cliente les añade otro prefijo, usa los nombres publicados por él):
 
 ${tools}
 
@@ -83,7 +83,7 @@ Solo una sesión puede usar la voz a la vez. Llama a \`start_voice\` con el \`in
 
 ## Micrófono
 
-Parla-Plugin no escucha hasta saber por qué micrófono hacerlo. Llegas aquí al empezar (\`start_voice\` trae \`chooseMicrophone\`) o cuando \`listen\` o \`ask\` devuelven \`choose_microphone\`, normalmente porque el elegido se desconectó (\`lost\`). En ambos casos, \`available\` son los micrófonos conectados ahora.
+Vozalumbre no escucha hasta saber por qué micrófono hacerlo. Llegas aquí al empezar (\`start_voice\` trae \`chooseMicrophone\`) o cuando \`listen\` o \`ask\` devuelven \`choose_microphone\`, normalmente porque el elegido se desconectó (\`lost\`). En ambos casos, \`available\` son los micrófonos conectados ahora.
 
 - **Ninguno** (\`available\` vacío): escribe por texto que no hay ningún micrófono conectado, llama a \`end_voice\` y termina.
 - **Uno solo**: no preguntes. Llama a \`set_microphone\` con ese nombre y avisa en una frase, por texto como \`${assistant} <aviso>\` y con \`speak\`: "Se ha desconectado <lost>; sigo con <nombre>." (sin \`lost\`: "Le escucho por <nombre>.")

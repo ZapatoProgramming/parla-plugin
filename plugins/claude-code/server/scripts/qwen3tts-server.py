@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Servidor local de Qwen3-TTS (MLX, Apple Silicon) para Parla-Plugin: habla con la voz de un audio de referencia.
+"""Servidor local de Qwen3-TTS (MLX, Apple Silicon) para Vozalumbre: habla con la voz de un audio de referencia.
 
 Carga el modelo una sola vez y responde con el protocolo de local_tts_server.py:
   GET  /health      200 cuando ya acepta peticiones (mientras carga, el puerto aún no escucha)
   POST /synthesize  {"text": "..."} -> audio/wav PCM16 mono 24 kHz, o {"error": "..."}
 
 Clona la voz en modo ICL (audio + transcripción exacta), que copia el timbre y la forma de hablar mejor que solo
-el audio. La referencia debe ser tuya o de alguien que te haya dado permiso: Parla-Plugin no trae ninguna.
+el audio. La referencia debe ser tuya o de alguien que te haya dado permiso: Vozalumbre no trae ninguna.
 
 Para descargar el modelo sin arrancar el servidor:
   .venv/bin/python scripts/qwen3tts-server.py --download-only
@@ -21,7 +21,7 @@ DEFAULT_MODEL = 'mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit'
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description='Servidor local de Qwen3-TTS para Parla-Plugin.')
+    parser = argparse.ArgumentParser(description='Servidor local de Qwen3-TTS para Vozalumbre.')
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int)
     parser.add_argument('--ref-audio', help='Audio de la voz a clonar (5–12 s, una sola voz, sin ruido).')

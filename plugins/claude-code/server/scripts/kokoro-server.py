@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Servidor local de Kokoro para Parla-Plugin.
+"""Servidor local de Kokoro para Vozalumbre.
 
 Carga el modelo y la voz una sola vez y responde con el protocolo de local_tts_server.py:
   GET  /health      200 cuando ya acepta peticiones (mientras carga, el puerto aún no escucha)
@@ -18,7 +18,7 @@ REPO_ID = 'hexgrad/Kokoro-82M'
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description='Servidor local de Kokoro para Parla-Plugin.')
+    parser = argparse.ArgumentParser(description='Servidor local de Kokoro para Vozalumbre.')
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int)
     parser.add_argument('--lang', default='e', help="Idioma de Kokoro: 'e' español, 'a' inglés americano…")
