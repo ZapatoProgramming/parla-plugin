@@ -22,7 +22,7 @@ Hay dos caminos:
 /** Opcional: para proveedores con algo costoso que mantener vivo (un modelo cargado, un proceso residente). */
 interface VoiceResource {
   warmUp?(): Promise<void>;   // se llama en start_voice, sin esperar
-  release?(): Promise<void>;  // se llama al perder la voz o tras un margen desde end_voice
+  release?(): Promise<void>;  // se llama en end_voice, al perder la voz o tras un rato sin usarla
 }
 
 interface SpeechToText extends VoiceResource {

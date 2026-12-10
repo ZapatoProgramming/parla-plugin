@@ -157,7 +157,7 @@ El `.env` está en `~/.claude/plugins/data/vozalumbre-vozalumbre/` con el plugin
 | `PARLA_SILENCE_MS` | `2000` | Silencio que da por terminada tu frase. Con `PARLA_TURN=smart-turn` es la red de seguridad: solo cuenta si el detector cree que aún no terminaste. Súbelo (p. ej. `3000`) si te paras a pensar a mitad de frase |
 | `PARLA_MIC_DEVICE` | `ask` | `ask`: si hay varios micrófonos, Claude pregunta cuál usar al empezar cada conversación (recomienda el último elegido, que se recuerda en `~/.cache/parla-plugin/microphone`) y vuelve a preguntar si el elegido se desconecta. Para fijarlo sin preguntar, un dispositivo avfoundation: `:default` sigue al de Ajustes del Sistema; un nombre (`:Micrófono de MacBook Air`) o un índice (`:1`) lo fijan. Lista: `ffmpeg -f avfoundation -list_devices true -i ""` |
 | `PARLA_CUE` | Tink.aiff | Sonido que indica que el micro ya escucha, o `none` |
-| `PARLA_KEEP_WARM_MINUTES` | `5` | Minutos que el modelo sigue cargado tras terminar la voz (`0` = descargarlo al momento). También se descarga tras ese tiempo sin usar la voz aunque no se haya terminado (mínimo 1 min). Si otro chat toma la voz, se descarga enseguida |
+| `PARLA_KEEP_WARM_MINUTES` | `5` | Minutos sin usar la voz, con la conversación abierta, tras los que se descarga el modelo (mínimo 1 min). Al terminar la conversación, o si otro chat toma la voz, se descarga al momento |
 | `WHISPER_SERVER_BIN` | `whisper-server` | Ejecutable de whisper.cpp que mantiene el modelo cargado |
 | `WHISPER_MODEL` | `~/.cache/parla-plugin/ggml-large-v3-turbo.bin` | Modelo ggml |
 | `WHISPER_VAD_MODEL` | `~/.cache/parla-plugin/ggml-silero-v6.2.0.bin` (si existe) | Modelo Silero VAD: descarta el audio sin voz antes de transcribirlo |

@@ -58,7 +58,7 @@ export interface AppConfig {
   readonly micDevice: string;
   /** `null` desactiva la señal sonora. */
   readonly cueSound: string | null;
-  /** Tiempo que el modelo sigue cargado tras terminar la voz, por si se retoma en el mismo chat. */
+  /** Tiempo sin usar la voz, con la conversación abierta, tras el que se descarga el modelo. Terminarla lo descarga al momento. */
   readonly keepWarmMs: number;
 }
 

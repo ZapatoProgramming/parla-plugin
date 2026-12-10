@@ -224,9 +224,7 @@ start_voice {takeover} ─► acquire       el otro chat pierde la reserva
 listen/speak/ask ─► lock.acquire()      libre → la toma · de otro → resources.release() + {"status":"paused"} sin tocar micro ni altavoz
                    └─ durante la operación: lock.isMine() cada 300 ms
                       └─ perdida → aborta la operación (mata ffmpeg/afplay) → resources.release() → {"status":"paused","by":…}
-end_voice ─► lock.release() → resources.release() tras PARLA_KEEP_WARM_MINUTES
-               └─ durante el margen: si otro chat toma la voz → release al momento
-                                     si este chat vuelve a usar la voz → se anula
+end_voice ─► lock.release() → resources.release() al momento
 sin end_voice ─► ninguna operación en max(PARLA_KEEP_WARM_MINUTES, 1 min) → resources.release()
                  └─ la siguiente operación → resources.warmUp() en segundo plano
 ```
@@ -243,7 +241,7 @@ Si dos procesos compiten a la vez por una reserva caducada y ambos creen haberla
 
 ## Recursos de los proveedores
 
-`voice-app.ts` pasa el TTS como `resources` y el STT y el detector de turno como `inputResources` (solo se preparan si el usuario va a hablar) a `createVoiceSession`, y `main.ts` entrega esa sesión a `createVoiceMcpServer`. La sesión de voz llama a `warmUp` al empezar (`start_voice`) y a `release` al descubrir que otra sesión tiene la voz o, tras `PARLA_KEEP_WARM_MINUTES` (5 por defecto), al terminar (`end_voice`): así retomar la conversación poco después no recarga el modelo. Un proveedor sin nada que mantener vivo simplemente no implementa esos métodos.
+`voice-app.ts` pasa el TTS como `resources` y el STT y el detector de turno como `inputResources` (solo se preparan si el usuario va a hablar) a `createVoiceSession`, y `main.ts` entrega esa sesión a `createVoiceMcpServer`. La sesión de voz llama a `warmUp` al empezar (`start_voice`) y a `release` al terminar (`end_voice`), al descubrir que otra sesión tiene la voz o tras `PARLA_KEEP_WARM_MINUTES` (5 por defecto) sin ninguna operación de voz con la conversación abierta. El margen cubre las pausas de una conversación, no el después: quien se despide no espera que el modelo siga ocupando memoria. Un proveedor sin nada que mantener vivo simplemente no implementa esos métodos.
 
 `warmUp` no bloquea `start_voice`: el recurso termina de prepararse mientras Claude saluda. Si falla, el error se ignora ahí y reaparece, con su mensaje, en la primera frase. Por eso `transcribe` y `synthesize` deben funcionar aunque nadie haya llamado a `warmUp`.
 
@@ -258,7 +256,7 @@ transcribe ─► POST /inference  multipart: file (WAV), language, prompt, resp
 release ───► SIGTERM (SIGKILL a los 3 s)
 ```
 
-- **Un servidor por proceso MCP** (por chat en la integración de Claude Code), y solo mientras esa sesión tiene la voz (más el margen tras `end_voice`).
+- **Un servidor por proceso MCP** (por chat en la integración de Claude Code), y solo mientras esa sesión tiene la voz: `end_voice` lo detiene al momento.
 - **Cancelar una frase no detiene el servidor**: solo deja de esperar; el modelo sigue cargado para la siguiente.
 - **Timeout de inferencia (60 s)**: si una frase no responde, el servidor se da por colgado, se detiene y la siguiente frase lanza uno nuevo.
 - **Si el proceso muere**, la siguiente frase lo relanza. Si no llega a arrancar, el error se devuelve y el siguiente uso lo reintenta.

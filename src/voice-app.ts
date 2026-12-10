@@ -121,14 +121,14 @@ export function createVoiceApp(options: VoiceAppOptions): VoiceApp {
       ask: createAsk({ listen, speak }),
       // `speak` encola y devuelve al momento: la respuesta suena idea a idea mientras el asistente sigue trabajando.
       speechQueue: (hooks) => createSpeechQueue({ tts, player, ...hooks }),
-      // Lo costoso de los proveedores (el modelo de Whisper) vive mientras esta sesión tiene la voz
-      // y un margen después por si se retoma; otra sesión que tome la voz lo libera al momento.
+      // Lo costoso de los proveedores (el modelo de Whisper) vive mientras esta sesión tiene la voz: `end` lo libera
+      // al momento, igual que otra sesión que tome la voz. El usuario se despidió; no se queda ocupando memoria.
       resources: [tts],
       // Whisper y el detector de turno solo hacen falta para escuchar: si el usuario escribe, no se cargan.
       inputResources: turn ? [stt, turn] : [stt],
-      releaseDelayMs: config.keepWarmMs,
-      // Si la conversación se abandona sin `end` (Esc), el modelo se descarga igualmente. Nunca antes de que caduque
-      // el micrófono: con PARLA_KEEP_WARM_MINUTES=0 se recargaría entre una frase y la siguiente.
+      // El margen es para las pausas de una conversación abierta (Claude trabaja sin hablar, o se abandonó con Esc):
+      // pasado ese tiempo sin voz, el modelo se descarga. Nunca antes de que caduque el micrófono: con
+      // PARLA_KEEP_WARM_MINUTES=0 se recargaría entre una frase y la siguiente.
       idleReleaseMs: Math.max(config.keepWarmMs, DEFAULT_IDLE_TIMEOUT_MS),
       microphone,
     });
