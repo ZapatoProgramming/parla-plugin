@@ -18,6 +18,9 @@ import sys
 from local_tts_server import serve, wav_bytes
 
 DEFAULT_MODEL = 'mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit'
+# Sin límite, MLX guarda en caché la memoria que suelta cada paso de la generación hasta vaciarla al final de la
+# frase, y el proceso llega a picos de 11 GB. Con 512 MB el pico baja a unos 8 GB sin que la síntesis tarde más.
+MLX_CACHE_LIMIT_BYTES = 512 * 1024 * 1024
 
 
 def parse_args():
@@ -50,9 +53,11 @@ def main():
     ref_text = None if args.download_only else read_ref_text(args.ref_text)
 
     # Importar MLX y cargar el modelo tarda: se hace antes de abrir el puerto.
+    import mlx.core as mx
     import numpy as np
     from mlx_audio.tts.utils import load_model
 
+    mx.set_cache_limit(MLX_CACHE_LIMIT_BYTES)
     model = load_model(args.model)
     if args.download_only:
         print('Qwen3-TTS descargado y listo.')
