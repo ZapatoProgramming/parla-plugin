@@ -1,7 +1,9 @@
 import type { spawn } from 'node:child_process';
 import { EventEmitter } from 'node:events';
+import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { describe, expect, it, vi } from 'vitest';
+import { CACHE_DIR } from '../../src/adapters/shared/cache-dir.js';
 import { DEFAULT_F5TTS_REF_AUDIO, DEFAULT_F5TTS_REF_TEXT } from '../../src/adapters/tts/f5tts.js';
 import {
   DEFAULT_QWEN3TTS_MODEL,
@@ -9,6 +11,7 @@ import {
   DEFAULT_QWEN3TTS_REF_AUDIO,
   DEFAULT_QWEN3TTS_REF_TEXT,
   QWEN3TTS_SERVER_SCRIPT,
+  QWEN3TTS_SNAPSHOT_DIR,
   launchQwen3ttsServer,
   qwen3tts,
   qwen3ttsConfigSchema,
@@ -176,6 +179,7 @@ describe('launchQwen3ttsServer', () => {
         QWEN3TTS_SERVER_SCRIPT, '--host', '127.0.0.1', '--port', '8123',
         '--ref-audio', '/voces/ref.wav', '--ref-text', '/voces/ref.txt',
         '--model', 'mlx-community/Qwen3-TTS-12Hz-0.6B-Base-bf16', '--language', 'spanish', '--temperature', '0.7',
+        '--snapshot-dir', QWEN3TTS_SNAPSHOT_DIR,
       ],
       { stdio: ['ignore', 'ignore', 'pipe'] },
     );
@@ -183,6 +187,10 @@ describe('launchQwen3ttsServer', () => {
 
     await server.stop();
     expect(child.kill).toHaveBeenCalledWith('SIGTERM');
+  });
+
+  it('guarda las instantáneas de voz en la caché compartida', () => {
+    expect(QWEN3TTS_SNAPSHOT_DIR).toBe(join(CACHE_DIR, 'qwen3tts'));
   });
 
   it('explica cómo crear el entorno si no encuentra Python', async () => {

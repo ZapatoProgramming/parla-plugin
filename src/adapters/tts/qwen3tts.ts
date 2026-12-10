@@ -1,6 +1,8 @@
+import { join } from 'node:path';
 import { z } from 'zod';
 import type { TextToSpeech } from '../../core/ports.js';
 import { defineProvider, readEnv } from '../registry.js';
+import { CACHE_DIR } from '../shared/cache-dir.js';
 import { fileChildRegistry } from '../shared/child-registry.js';
 import type { LaunchLocalServerDeps, LocalServer } from '../shared/local-server.js';
 import { launchPythonTtsServer, localServerTts, requireVoiceReference } from '../shared/local-tts.js';
@@ -18,6 +20,12 @@ export const DEFAULT_QWEN3TTS_REF_TEXT = DEFAULT_REF_TEXT;
  * ~1 s hasta el primer audio y algo más rápido que tiempo real; la de bf16 suena casi igual y no llega a tiempo real.
  */
 export const DEFAULT_QWEN3TTS_MODEL = 'mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit';
+
+/**
+ * Instantáneas de las voces clonadas: lo que el modelo calcula de cada referencia, para no recalcularlo en cada
+ * arranque. qwen3tts-server las nombra por su contenido y crea la carpeta la primera vez.
+ */
+export const QWEN3TTS_SNAPSHOT_DIR = join(CACHE_DIR, 'qwen3tts');
 
 /** Importar MLX y cargar el modelo tarda; la primera vez además descarga ~2 GB. */
 export const QWEN3TTS_STARTUP_TIMEOUT_MS = 300_000;
@@ -102,6 +110,7 @@ export function launchQwen3ttsServer(config: Qwen3ttsConfig, deps: LaunchLocalSe
         '--model', config.model,
         '--language', config.language,
         '--temperature', String(config.temperature),
+        '--snapshot-dir', QWEN3TTS_SNAPSHOT_DIR,
       ],
     },
     deps,
