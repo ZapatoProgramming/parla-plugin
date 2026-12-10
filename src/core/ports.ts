@@ -38,6 +38,16 @@ export interface TextToSpeech extends VoiceResource {
   synthesize(text: string, options?: CallOptions): Promise<AudioClip>;
 }
 
+/**
+ * Decide si el usuario terminó su turno por cómo suena la frase (entonación, ritmo), no solo por cuánto calla.
+ * El núcleo lo consulta en cada pausa; si falla o tarda, la frase termina por el silencio de seguridad, como sin él.
+ */
+export interface TurnDetector extends VoiceResource {
+  readonly id: string;
+  /** Recibe PCM16 mono 16 kHz de la frase hasta la pausa y devuelve la probabilidad (0–1) de que haya terminado. */
+  completion(pcm: Int16Array, options?: CallOptions): Promise<number>;
+}
+
 /** Micrófono: emite PCM16 mono 16 kHz en trozos de cualquier tamaño hasta que se aborte o se deje de iterar. */
 export interface AudioSource {
   frames(options?: CallOptions): AsyncIterable<Int16Array>;

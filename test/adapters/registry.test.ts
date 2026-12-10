@@ -78,6 +78,12 @@ describe('unavailablePort', () => {
     const tts = unavailablePort('tts', 'elevenlabs', error);
     await expect(tts.synthesize('hola')).rejects.toBe(error);
   });
+
+  it('crea un detector de turno que falla al usarse (la frase termina por el silencio)', async () => {
+    const turn = unavailablePort('turn', 'smart-turn', error);
+    expect(turn.id).toBe('smart-turn');
+    await expect(turn.completion(new Int16Array(1))).rejects.toBe(error);
+  });
 });
 
 describe('builtinProviders', () => {
@@ -85,5 +91,9 @@ describe('builtinProviders', () => {
     const registry = createRegistry(builtinProviders);
     expect(registry.list('stt').map((p) => p.id)).toEqual(['whisper-cpp']);
     expect(registry.list('tts').map((p) => p.id)).toEqual(['elevenlabs', 'macos-say', 'kokoro', 'f5tts', 'qwen3tts']);
+  });
+
+  it('incluye smart-turn como detector de turno', () => {
+    expect(createRegistry(builtinProviders).list('turn').map((p) => p.id)).toEqual(['smart-turn']);
   });
 });

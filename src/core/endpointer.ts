@@ -18,8 +18,16 @@ export interface EndpointerOptions {
   readonly maxThresholdDb: number;
   /** Voz continua necesaria para considerar que empezó a hablar. */
   readonly speechStartMs: number;
-  /** Silencio que da por terminada la frase. */
+  /**
+   * Silencio que da por terminada la frase. Con detector de turno es la red de seguridad: corta aunque el detector
+   * crea que no terminó.
+   */
   readonly silenceMs: number;
+  /**
+   * Silencio tras el que se avisa de una pausa (`takePause`) para que el detector de turno decida si la frase terminó.
+   * 0: sin avisos, solo cuenta `silenceMs`.
+   */
+  readonly pauseMs: number;
   /** Voz total mínima; por debajo se descarta como ruido (golpes, clics). */
   readonly minSpeechMs: number;
   /** Audio previo al inicio que se conserva para no cortar la primera sílaba. */
@@ -41,6 +49,7 @@ export const DEFAULT_ENDPOINTER_OPTIONS: EndpointerOptions = {
   maxThresholdDb: -30,
   speechStartMs: 150,
   silenceMs: 2_000,
+  pauseMs: 0,
   minSpeechMs: 400,
   preRollMs: 300,
   tailMs: 300,
@@ -58,9 +67,19 @@ export type EndpointResult =
   | { readonly kind: 'no_speech' }
   | { readonly kind: 'dead_input' };
 
+/** Una pausa en mitad de la frase: lo grabado hasta ahí, para preguntar al detector de turno si ya terminó. */
+export interface EndpointPause {
+  readonly id: number;
+  readonly pcm: Int16Array;
+}
+
 export interface Endpointer {
   /** Devuelve `null` mientras siga escuchando; el primer resultado es definitivo. */
   push(chunk: Int16Array): EndpointResult | null;
+  /** La pausa en curso, una sola vez por pausa. `undefined` si no hay ninguna nueva o ya volvió a hablar. */
+  takePause(): EndpointPause | undefined;
+  /** Da la frase por terminada en la pausa `id` si sigue en ella. Si volvió a hablar desde entonces, `null`. */
+  endAt(id: number): EndpointResult | null;
 }
 
 type State = 'calibrating' | 'waiting' | 'speaking';
@@ -73,6 +92,7 @@ export function createEndpointer(overrides: Partial<EndpointerOptions> = {}): En
   const calibrationFrames = o.calibrationMs > 0 ? toFrames(o.calibrationMs) : 0;
   const startFrames = toFrames(o.speechStartMs);
   const silenceFrames = toFrames(o.silenceMs);
+  const pauseFrames = o.pauseMs > 0 ? toFrames(o.pauseMs) : 0;
   const minSpeechFrames = toFrames(o.minSpeechMs);
   const tailFrames = toFrames(o.tailMs);
   const historyLimit = toFrames(o.preRollMs) + startFrames;
@@ -92,6 +112,10 @@ export function createEndpointer(overrides: Partial<EndpointerOptions> = {}): En
   let loudRun = 0;
   let voicedFrames = 0;
   let silentRun = 0;
+  /** Pausas avisadas hasta ahora; la en curso, si la hay, y si ya se entregó con `takePause`. */
+  let pauses = 0;
+  let currentPause: number | undefined;
+  let pauseTaken = false;
 
   const remember = (frame: Int16Array) => {
     history.push(frame);
@@ -151,8 +175,13 @@ export function createEndpointer(overrides: Partial<EndpointerOptions> = {}): En
         if (level >= threshold) {
           voicedFrames++;
           silentRun = 0;
+          currentPause = undefined;
         } else {
           silentRun++;
+          if (silentRun === pauseFrames && voicedFrames >= minSpeechFrames) {
+            currentPause = ++pauses;
+            pauseTaken = false;
+          }
         }
         if (silentRun >= silenceFrames) {
           if (voicedFrames >= minSpeechFrames) return finishSpeech(false);
@@ -162,6 +191,7 @@ export function createEndpointer(overrides: Partial<EndpointerOptions> = {}): En
           voicedFrames = 0;
           silentRun = 0;
           loudRun = 0;
+          currentPause = undefined;
         }
         break;
     }
@@ -185,6 +215,19 @@ export function createEndpointer(overrides: Partial<EndpointerOptions> = {}): En
       }
       pending = data.slice(offset);
       return null;
+    },
+
+    takePause() {
+      if (result || currentPause === undefined || pauseTaken) return undefined;
+      pauseTaken = true;
+      return { id: currentPause, pcm: concatPcm(recorded) };
+    },
+
+    endAt(id) {
+      if (result) return result;
+      if (state !== 'speaking' || currentPause !== id) return null;
+      result = finishSpeech(false);
+      return result;
     },
   };
 }

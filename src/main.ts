@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { channelPathFor, listenChannel, reapChannels, type Channel } from './adapters/channel/socket-channel.js';
-import { PACKAGE_VERSION } from './adapters/shared/paths.js';
+import { fileLog } from './adapters/shared/file-log.js';
+import { DATA_LAYOUT, PACKAGE_VERSION } from './adapters/shared/paths.js';
 import { resolveAgentContext } from './agents/context.js';
 import { createDotEnv } from './config.js';
 import { messageOf } from './core/errors.js';
@@ -61,8 +62,12 @@ async function main(): Promise<void> {
   log(`listo (agente: ${agent.profile.id})`);
 }
 
-// stdout pertenece al protocolo MCP: todo log va a stderr.
-const log = (message: string) => console.error(`[vozalumbre] ${message}`);
+// stdout pertenece al protocolo MCP: todo log va a stderr y, como el host solo guarda el del arranque, a un archivo.
+const toFile = fileLog(DATA_LAYOUT.logFile);
+const log = (message: string) => {
+  console.error(`[vozalumbre] ${message}`);
+  toFile(message);
+};
 
 main().catch((error: unknown) => {
   log(messageOf(error));

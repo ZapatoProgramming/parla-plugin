@@ -43,10 +43,11 @@ describe('resolveDataLayout', () => {
       envFile: '/repo/.env',
       venv: '/repo/.venv',
       voicesDir: '/repo/src/voices_references',
+      logFile: '/repo/vozalumbre.log',
     });
   });
 
-  it('con PARLA_DATA_DIR guarda .env, .venv y voces en esa carpeta', () => {
+  it('con PARLA_DATA_DIR guarda .env, .venv, voces y log en esa carpeta', () => {
     const data = '/Users/u/.claude/plugins/data/vozalumbre-vozalumbre';
     expect(resolveDataLayout({ PARLA_DATA_DIR: data }, '/cache/server')).toEqual({
       plugin: true,
@@ -54,6 +55,7 @@ describe('resolveDataLayout', () => {
       envFile: join(data, '.env'),
       venv: join(data, '.venv'),
       voicesDir: join(data, 'voices'),
+      logFile: join(data, 'vozalumbre.log'),
     });
   });
 

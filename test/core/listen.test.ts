@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { AudioClip } from '../../src/core/audio.js';
 import { VoiceError } from '../../src/core/errors.js';
-import { createListen } from '../../src/core/listen.js';
-import type { AudioSource, CallOptions, Cue, SpeechToText, TranscribeOptions } from '../../src/core/ports.js';
-import { chunks, concat, roomNoise, tone, zeros } from '../helpers/pcm.js';
+import { createListen, type TurnDecision } from '../../src/core/listen.js';
+import type { AudioSource, CallOptions, Cue, SpeechToText, TranscribeOptions, TurnDetector } from '../../src/core/ports.js';
+import { chunks, concat, msOf, roomNoise, tone, zeros } from '../helpers/pcm.js';
 
 const utterance = () => concat(roomNoise(500), tone(1_000), roomNoise(2_100));
 
@@ -61,6 +61,53 @@ function fakeStt(text: string | Error = 'hola mundo'): SpeechToText & { calls: {
       calls.push({ clip, options });
       if (text instanceof Error) throw text;
       return text;
+    },
+  };
+}
+
+const flush = () => new Promise((resolve) => setImmediate(resolve));
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Micrófono en vivo: entrega lo que el test emite y, sin audio, espera en lugar de terminar. */
+function liveSource() {
+  const pending: Int16Array[] = [];
+  let wake: (() => void) | undefined;
+  let opened = 0;
+  let closed = 0;
+  let sent = 0;
+  const notify = () => {
+    wake?.();
+    wake = undefined;
+  };
+  const source: AudioSource = {
+    async *frames({ signal }: CallOptions = {}) {
+      opened++;
+      signal?.addEventListener('abort', notify, { once: true });
+      try {
+        while (!signal?.aborted) {
+          const chunk = pending.shift();
+          if (chunk) {
+            sent += chunk.length;
+            yield chunk;
+          } else {
+            await new Promise<void>((resolve) => {
+              wake = resolve;
+            });
+          }
+        }
+      } finally {
+        closed++;
+      }
+    },
+  };
+  return {
+    source,
+    opened: () => opened,
+    closed: () => closed,
+    sent: () => sent,
+    emit: (pcm: Int16Array) => {
+      pending.push(...chunks(pcm));
+      notify();
     },
   };
 }
@@ -261,53 +308,6 @@ describe('createListen', () => {
   });
 
   describe('micrófono abierto entre escuchas', () => {
-    const flush = () => new Promise((resolve) => setImmediate(resolve));
-    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-    /** Micrófono en vivo: entrega lo que el test emite y, sin audio, espera en lugar de terminar. */
-    function liveSource() {
-      const pending: Int16Array[] = [];
-      let wake: (() => void) | undefined;
-      let opened = 0;
-      let closed = 0;
-      let sent = 0;
-      const notify = () => {
-        wake?.();
-        wake = undefined;
-      };
-      const source: AudioSource = {
-        async *frames({ signal }: CallOptions = {}) {
-          opened++;
-          signal?.addEventListener('abort', notify, { once: true });
-          try {
-            while (!signal?.aborted) {
-              const chunk = pending.shift();
-              if (chunk) {
-                sent += chunk.length;
-                yield chunk;
-              } else {
-                await new Promise<void>((resolve) => {
-                  wake = resolve;
-                });
-              }
-            }
-          } finally {
-            closed++;
-          }
-        },
-      };
-      return {
-        source,
-        opened: () => opened,
-        closed: () => closed,
-        sent: () => sent,
-        emit: (pcm: Int16Array) => {
-          pending.push(...chunks(pcm));
-          notify();
-        },
-      };
-    }
-
     it('sigue abierto tras la frase y la siguiente escucha lo reutiliza', async () => {
       const mic = liveSource();
       const listen = createListen({ source: mic.source, stt: fakeStt('hola') });
@@ -512,5 +512,306 @@ describe('createListen', () => {
 
     await expect(pending).rejects.toMatchObject({ code: 'ABORTED' });
     expect(closed).toBe(true);
+  });
+  describe('detector de turno', () => {
+    /** Frase dicha y pausa de 400 ms: el detector decide; sin él, faltarían 1,6 s de silencio. */
+    const sentenceAndPause = () => concat(roomNoise(500), tone(1_000), roomNoise(400));
+
+    interface FakeTurn extends TurnDetector {
+      readonly calls: { pcm: Int16Array; signal?: AbortSignal }[];
+    }
+
+    /** Detector que responde con `answer` a cada consulta, en orden si es una lista. */
+    function fakeTurn(answer: number | readonly (number | Error | Promise<number>)[]): FakeTurn {
+      const calls: FakeTurn['calls'] = [];
+      return {
+        id: 'fake-turn',
+        calls,
+        async completion(pcm, { signal } = {}) {
+          calls.push({ pcm, signal });
+          const next = typeof answer === 'number' ? answer : answer[calls.length - 1];
+          if (next === undefined) throw new Error('consulta inesperada');
+          if (next instanceof Error) throw next;
+          return next;
+        },
+      };
+    }
+
+    /** Detector que no responde hasta que el test lo decide. */
+    function pendingAnswer() {
+      let resolve!: (probability: number) => void;
+      const answer = new Promise<number>((done) => {
+        resolve = done;
+      });
+      return { answer, resolve };
+    }
+
+    const settled = async (promise: Promise<unknown>) =>
+      Promise.race([promise.then(() => true, () => true), wait(50).then(() => false)]);
+
+    it('termina en la pausa si el detector dice que terminó, sin esperar el silencio de seguridad', async () => {
+      const mic = liveSource();
+      const stt = fakeStt('hola');
+      const turn = fakeTurn(0.99);
+      const listen = createListen({ source: mic.source, stt, turn });
+
+      const result = listen();
+      mic.emit(sentenceAndPause());
+
+      await expect(result).resolves.toEqual({ status: 'ok', text: 'hola' });
+      expect(turn.calls).toHaveLength(1);
+      expect(msOf(turn.calls[0]!.pcm)).toBeGreaterThanOrEqual(1_000);
+      expect(msOf(pcmOf(stt.calls[0]!.clip))).toBeLessThan(300 + 1_000 + 400);
+      await listen.close!();
+    });
+
+    it('por defecto exige más de un 95 %: con un 94 % sigue escuchando', async () => {
+      const mic = liveSource();
+      const listen = createListen({ source: mic.source, stt: fakeStt('hola'), turn: fakeTurn(0.94) });
+
+      const result = listen();
+      mic.emit(sentenceAndPause());
+
+      expect(await settled(result)).toBe(false);
+      await listen.close!();
+    });
+
+    it('turnThreshold cambia la seguridad que se exige al detector', async () => {
+      const strict = liveSource();
+      const strictListen = createListen({ source: strict.source, stt: fakeStt('hola'), turn: fakeTurn(0.85), turnThreshold: 0.9 });
+      const waiting = strictListen();
+      strict.emit(sentenceAndPause());
+      expect(await settled(waiting)).toBe(false);
+      await strictListen.close!();
+
+      const lenient = liveSource();
+      const lenientListen = createListen({ source: lenient.source, stt: fakeStt('hola'), turn: fakeTurn(0.6), turnThreshold: 0.5 });
+      const done = lenientListen();
+      lenient.emit(sentenceAndPause());
+      await expect(done).resolves.toEqual({ status: 'ok', text: 'hola' });
+      await lenientListen.close!();
+    });
+
+    it('sigue escuchando si el detector dice que no terminó', async () => {
+      const mic = liveSource();
+      const listen = createListen({ source: mic.source, stt: fakeStt('hola'), turn: fakeTurn(0.2) });
+
+      const result = listen();
+      mic.emit(sentenceAndPause());
+
+      expect(await settled(result)).toBe(false);
+      await listen.close!();
+    });
+
+    it('el silencio de seguridad corta aunque el detector diga que no terminó', async () => {
+      const mic = liveSource();
+      const turn = fakeTurn(0.2);
+      const listen = createListen({ source: mic.source, stt: fakeStt('hola'), turn });
+
+      const result = listen();
+      mic.emit(utterance());
+
+      await expect(result).resolves.toEqual({ status: 'ok', text: 'hola' });
+      expect(turn.calls).toHaveLength(1);
+      await listen.close!();
+    });
+
+    it('vuelve a preguntar en cada pausa', async () => {
+      const mic = liveSource();
+      const stt = fakeStt('hola');
+      const turn = fakeTurn([0.2, 0.99]);
+      const listen = createListen({ source: mic.source, stt, turn });
+
+      const result = listen();
+      mic.emit(sentenceAndPause());
+      await wait(20);
+      mic.emit(concat(tone(600), roomNoise(400)));
+
+      await expect(result).resolves.toEqual({ status: 'ok', text: 'hola' });
+      expect(turn.calls).toHaveLength(2);
+      expect(msOf(pcmOf(stt.calls[0]!.clip))).toBeGreaterThanOrEqual(1_000 + 400 + 600);
+      await listen.close!();
+    });
+
+    it('ignora un «terminó» que llega cuando ya volvió a hablar', async () => {
+      const mic = liveSource();
+      const stt = fakeStt('hola');
+      const late = pendingAnswer();
+      const turn = fakeTurn([late.answer, 0.99]);
+      const listen = createListen({ source: mic.source, stt, turn });
+
+      const result = listen();
+      mic.emit(sentenceAndPause());
+      await wait(20);
+      expect(turn.calls).toHaveLength(1);
+      mic.emit(tone(600));
+      await wait(20);
+      late.resolve(0.995);
+      expect(await settled(result)).toBe(false);
+
+      mic.emit(roomNoise(400));
+      await expect(result).resolves.toEqual({ status: 'ok', text: 'hola' });
+      expect(msOf(pcmOf(stt.calls[0]!.clip))).toBeGreaterThanOrEqual(1_000 + 400 + 600);
+      await listen.close!();
+    });
+
+    it('si el detector falla, decide el silencio de seguridad', async () => {
+      const mic = liveSource();
+      const listen = createListen({ source: mic.source, stt: fakeStt('hola'), turn: fakeTurn([new Error('sin modelo')]) });
+
+      const result = listen();
+      mic.emit(sentenceAndPause());
+      expect(await settled(result)).toBe(false);
+
+      mic.emit(roomNoise(1_700));
+      await expect(result).resolves.toEqual({ status: 'ok', text: 'hola' });
+      await listen.close!();
+    });
+
+    it('avisa del fallo del detector con onTurnError', async () => {
+      const mic = liveSource();
+      const errors: unknown[] = [];
+      const failure = new Error('sin onnxruntime');
+      const listen = createListen({
+        source: mic.source,
+        stt: fakeStt('hola'),
+        turn: fakeTurn([failure]),
+        onTurnError: (error) => errors.push(error),
+      });
+
+      const result = listen();
+      mic.emit(utterance());
+
+      await expect(result).resolves.toEqual({ status: 'ok', text: 'hola' });
+      expect(errors).toEqual([failure]);
+      await listen.close!();
+    });
+
+    it('cuenta cada decisión del detector con onTurnDecision: su confianza, si cortó y cuánto audio vio', async () => {
+      const mic = liveSource();
+      const decisions: TurnDecision[] = [];
+      const listen = createListen({
+        source: mic.source,
+        stt: fakeStt('hola'),
+        turn: fakeTurn([0.2, 0.99]),
+        onTurnDecision: (decision) => decisions.push(decision),
+      });
+
+      const result = listen();
+      mic.emit(sentenceAndPause());
+      await wait(20);
+      mic.emit(concat(tone(600), roomNoise(400)));
+
+      await expect(result).resolves.toEqual({ status: 'ok', text: 'hola' });
+      expect(decisions).toEqual([
+        { probability: 0.2, ended: false, audioMs: expect.any(Number) },
+        { probability: 0.99, ended: true, audioMs: expect.any(Number) },
+      ]);
+      expect(decisions[0]!.audioMs).toBeGreaterThanOrEqual(1_000);
+      expect(decisions[1]!.audioMs).toBeGreaterThan(decisions[0]!.audioMs + 600);
+      await listen.close!();
+    });
+
+    it('un «terminó» que llega cuando ya volvió a hablar se cuenta como que no cortó', async () => {
+      const mic = liveSource();
+      const late = pendingAnswer();
+      const decisions: TurnDecision[] = [];
+      const listen = createListen({
+        source: mic.source,
+        stt: fakeStt('hola'),
+        turn: fakeTurn([late.answer, 0.99]),
+        onTurnDecision: (decision) => decisions.push(decision),
+      });
+
+      const result = listen();
+      mic.emit(sentenceAndPause());
+      await wait(20);
+      mic.emit(tone(600));
+      await wait(20);
+      late.resolve(0.995);
+      await wait(20);
+      mic.emit(roomNoise(400));
+
+      await expect(result).resolves.toEqual({ status: 'ok', text: 'hola' });
+      expect(decisions.map(({ probability, ended }) => ({ probability, ended }))).toEqual([
+        { probability: 0.995, ended: false },
+        { probability: 0.99, ended: true },
+      ]);
+      await listen.close!();
+    });
+
+    it('no cuenta como decisión una consulta que falló', async () => {
+      const mic = liveSource();
+      const decisions: TurnDecision[] = [];
+      const listen = createListen({
+        source: mic.source,
+        stt: fakeStt('hola'),
+        turn: fakeTurn([new Error('sin onnxruntime')]),
+        onTurnDecision: (decision) => decisions.push(decision),
+      });
+
+      const result = listen();
+      mic.emit(utterance());
+
+      await expect(result).resolves.toEqual({ status: 'ok', text: 'hola' });
+      expect(decisions).toEqual([]);
+      await listen.close!();
+    });
+
+    it('no avisa de un fallo cuando la consulta se cancela porque la frase ya terminó', async () => {
+      const mic = liveSource();
+      const errors: unknown[] = [];
+      const turn: TurnDetector = {
+        id: 'lento',
+        completion: (_pcm, { signal } = {}) =>
+          new Promise((_resolve, reject) => signal?.addEventListener('abort', () => reject(signal.reason), { once: true })),
+      };
+      const listen = createListen({ source: mic.source, stt: fakeStt('hola'), turn, onTurnError: (error) => errors.push(error) });
+
+      const result = listen();
+      mic.emit(utterance());
+
+      await expect(result).resolves.toEqual({ status: 'ok', text: 'hola' });
+      await flush();
+      expect(errors).toEqual([]);
+      await listen.close!();
+    });
+
+    it('cancela la consulta pendiente cuando la frase termina por otro lado', async () => {
+      const mic = liveSource();
+      const turn = fakeTurn([pendingAnswer().answer]);
+      const listen = createListen({ source: mic.source, stt: fakeStt('hola'), turn });
+
+      const result = listen();
+      mic.emit(utterance());
+
+      await expect(result).resolves.toEqual({ status: 'ok', text: 'hola' });
+      expect(turn.calls[0]!.signal?.aborted).toBe(true);
+      await listen.close!();
+    });
+
+    it('lanza ABORTED si se cancela mientras el detector decide', async () => {
+      const mic = liveSource();
+      const controller = new AbortController();
+      const listen = createListen({ source: mic.source, stt: fakeStt('hola'), turn: fakeTurn([pendingAnswer().answer]) });
+
+      const result = listen({ signal: controller.signal });
+      mic.emit(sentenceAndPause());
+      await wait(20);
+      controller.abort();
+
+      await expect(result).rejects.toMatchObject({ code: 'ABORTED' });
+    });
+
+    it('sin detector, una pausa corta no termina la frase', async () => {
+      const mic = liveSource();
+      const listen = createListen({ source: mic.source, stt: fakeStt('hola') });
+
+      const result = listen();
+      mic.emit(sentenceAndPause());
+
+      expect(await settled(result)).toBe(false);
+      await listen.close!();
+    });
   });
 });

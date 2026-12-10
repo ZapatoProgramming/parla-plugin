@@ -29,6 +29,7 @@ sw_vers -productVersion
 sh "${CLAUDE_PLUGIN_ROOT}/server/run-node.sh" --version
 command -v brew ffmpeg whisper-server python3.12
 ls -lh ~/.cache/parla-plugin/ 2>/dev/null
+"$DATA/.venv/bin/python" -c "import onnxruntime, numpy" 2>/dev/null && echo "detector de turno: paquetes ok"
 ls -la "$DATA" 2>/dev/null; grep -E '^(PARLA_|KOKORO_|F5TTS_|QWEN3TTS_|SAY_|WHISPER_)' "$DATA/.env" 2>/dev/null
 grep -c '^ELEVENLABS_API_KEY=.' "$DATA/.env" 2>/dev/null
 ```
@@ -63,19 +64,29 @@ Pide permiso **una vez**, con la lista de lo que vas a instalar y lo que ocupa. 
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
-**Paquetes.** Siempre `ffmpeg whisper-cpp` (whisper-cpp trae `whisper-server`). Añade `node` si `run-node.sh` dijo que falta o que es antiguo, `python@3.12` para `kokoro`, `f5tts` y `qwen3tts` si no hay `python3.12`, y `espeak-ng` para `kokoro`:
+**Paquetes.** Siempre `ffmpeg whisper-cpp` (whisper-cpp trae `whisper-server`). Añade `node` si `run-node.sh` dijo que falta o que es antiguo, `python@3.12` si no hay `python3.12` (lo usan el detector de turno y los TTS locales), y `espeak-ng` para `kokoro`:
 
 ```sh
 brew install ffmpeg whisper-cpp   # + node, python@3.12, espeak-ng según lo que falte
 ```
 
-**Modelo de Whisper.** Ocupa 1,6 GB (large-v3-turbo), más el VAD de Silero (~1 MB), en `~/.cache/parla-plugin`. Tarda unos minutos: lánzalo en segundo plano y sigue con lo demás.
+**Modelo de Whisper.** Ocupa 1,6 GB (large-v3-turbo), más el VAD de Silero (~1 MB) y el detector de turno Smart Turn (8,7 MB), en `~/.cache/parla-plugin`. Tarda unos minutos: lánzalo en segundo plano y sigue con lo demás.
 
 ```sh
 sh "${CLAUDE_PLUGIN_ROOT}/server/scripts/download-model.sh"
 ```
 
 En un Mac con poca memoria o disco, ofrece uno menor: `sh ".../download-model.sh" small` y, en `.env`, `WHISPER_MODEL=$HOME/.cache/parla-plugin/ggml-small.bin`.
+
+**Detector de turno (con cualquier voz).** Decide por la entonación si el usuario terminó de hablar, en lugar de esperar siempre `PARLA_SILENCE_MS` de silencio. Necesita `onnxruntime` y `numpy` en el `.venv` (~60 MB); si el `.venv` ya existe por kokoro o f5tts, solo añade los paquetes. La última línea comprueba que el modelo carga:
+
+```sh
+[ -x "$DATA/.venv/bin/python" ] || python3.12 -m venv "$DATA/.venv"
+"$DATA/.venv/bin/pip" install onnxruntime numpy
+"$DATA/.venv/bin/python" "${CLAUDE_PLUGIN_ROOT}/server/scripts/smart-turn-server.py" --check --model ~/.cache/parla-plugin/smart-turn-v3.2-cpu.onnx
+```
+
+Si el usuario no lo quiere, escribe `PARLA_TURN=none` en `.env` en el paso 3.
 
 **Según la voz:**
 

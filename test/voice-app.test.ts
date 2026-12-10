@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createDotEnv } from '../src/config.js';
-import { createVoiceApp, type VoiceApp, type VoiceAppOptions } from '../src/voice-app.js';
+import { createVoiceApp, describeTurnDecision, type VoiceApp, type VoiceAppOptions } from '../src/voice-app.js';
 
 /**
  * El montaje de la voz, tal como lo usaría cualquier interfaz (el servidor MCP u otra): sin micrófono ni altavoz,
@@ -72,11 +72,40 @@ describe('createVoiceApp', () => {
     expect(logged.join('\n')).toContain('inexistente');
   });
 
+  it('con un detector de turno desconocido arranca igualmente y lo dice en el log', async () => {
+    const logged: string[] = [];
+    const app = compose({ env: { PARLA_TURN: 'inexistente' }, log: (message) => logged.push(message) });
+
+    expect(await app.session.start({ input: 'text' })).toMatchObject({ status: 'started' });
+    expect(logged.join('\n')).toContain('inexistente');
+  });
+
+  it('nombra el detector de turno en el log, o que no hay', async () => {
+    const withTurn: string[] = [];
+    await compose({ log: (message) => withTurn.push(message) }).session.start({ input: 'text' });
+    expect(withTurn.join('\n')).toContain('turno smart-turn');
+
+    const withoutTurn: string[] = [];
+    await compose({ env: { PARLA_TURN: 'none' }, log: (message) => withoutTurn.push(message) }).session.start({ input: 'text' });
+    expect(withoutTurn.join('\n')).toContain('turno por silencio');
+  });
+
   it('con la configuración inválida, cada operación devuelve el error', async () => {
     const logged: string[] = [];
     const app = compose({ env: { PARLA_SILENCE_MS: '10' }, log: (message) => logged.push(message) });
 
     await expect(app.session.start({ input: 'text' })).rejects.toMatchObject({ code: 'CONFIG_INVALID' });
     expect(logged.join('\n')).toContain('PARLA_SILENCE_MS');
+  });
+});
+
+describe('describeTurnDecision', () => {
+  it('dice la confianza del detector frente al umbral y si cortó la frase', () => {
+    expect(describeTurnDecision({ probability: 0.873, ended: false, audioMs: 3_240 }, 0.95)).toBe(
+      'turno: pausa a los 3,2 s, confianza 87,3 % (umbral 95 %): sigue escuchando',
+    );
+    expect(describeTurnDecision({ probability: 0.9912, ended: true, audioMs: 12_080 }, 0.8)).toBe(
+      'turno: pausa a los 12,1 s, confianza 99,1 % (umbral 80 %): fin de la frase',
+    );
   });
 });

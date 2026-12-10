@@ -72,6 +72,7 @@ Consecuencia: el núcleo se prueba con fakes en memoria y cualquier proveedor nu
 |---|---|---|
 | `SpeechToText` | WAV PCM16 mono 16 kHz → texto crudo | `whisper-cpp` |
 | `TextToSpeech` | texto → `AudioClip` | `elevenlabs`, `macos-say`, `kokoro`, `f5tts`, `qwen3tts` |
+| `TurnDetector` | PCM16 de la frase hasta una pausa → probabilidad de que el usuario terminó | `smart-turn` |
 | `AudioSource` | micrófono → trozos PCM16 | `ffmpegMic` |
 | `AudioPlayer` | reproduce un `AudioClip` hasta el final | `afplayPlayer` |
 | `Cue` | señal de micrófono abierto | `afplayCue` |
@@ -79,13 +80,13 @@ Consecuencia: el núcleo se prueba con fakes en memoria y cualquier proveedor nu
 
 Los puertos de audio aceptan `signal: AbortSignal`: cuando el host cancela la tool, el adaptador detiene su proceso o petición. La tecla y la propagación de cancelación dependen del host.
 
-`SpeechToText` y `TextToSpeech` pueden implementar además `VoiceResource` (`warmUp` / `release`, ambos opcionales) cuando tienen algo costoso que mantener vivo, como un modelo cargado. Ver [Recursos de los proveedores](#recursos-de-los-proveedores).
+`SpeechToText`, `TextToSpeech` y `TurnDetector` pueden implementar además `VoiceResource` (`warmUp` / `release`, ambos opcionales) cuando tienen algo costoso que mantener vivo, como un modelo cargado. Ver [Recursos de los proveedores](#recursos-de-los-proveedores).
 
 ## Flujo de `listen`
 
 ```
 source.frames() ─► cueGate ─► endpointer
-                   │           calibra ruido 300 ms → voz ≥150 ms → silencio ≥ SILENCE_MS
+                   │           calibra ruido 300 ms → voz ≥150 ms → fin de turno (ver abajo)
                    │
                    ├─ 300 ms de calibración: pasan tal cual
                    ├─ cue.play(): tink con el micro ya abierto; el audio se retiene mientras suena
@@ -104,6 +105,23 @@ endpointer
 **Por qué el micro se abre antes del tink**: medido en macOS, afplay sale ~0,5 s después de que acabe el sonido y ffmpeg tarda ~0,26 s en entregar el primer audio. Con el orden inverso se perdía más de un segundo de lo que el usuario decía nada más oír el tink. Si la señal no termina en 3 s, la puerta deja de retener audio.
 
 Al obtener resultado, `listen` deja de leer el micrófono y detiene el tink si aún suena. El micrófono sigue abierto (ver abajo).
+
+### Fin de turno (`endpointer` + `TurnDetector`)
+
+Esperar siempre `PARLA_SILENCE_MS` (2 s) hace que cada respuesta llegue tarde, y bajarlo corta a quien se para a pensar. Con un detector de turno (`PARLA_TURN=smart-turn`, por defecto), el silencio deja de ser lo que decide:
+
+```
+endpointer ─ voz ─► pausa ≥ 300 ms ─► takePause ─► turn.completion(frase) ─┐   el audio sigue llegando mientras decide
+                                                                            ├─ > 0,95 y sigue callado ─► endAt: termina ya
+                                                                            └─ ≤ 0,95 · error · volvió a hablar ─► sigue escuchando
+           silencio ≥ SILENCE_MS ─────────────────────────────────────────────► termina igual (red de seguridad)
+```
+
+- **Una consulta por pausa**: si vuelve a hablar y se para otra vez, se pregunta de nuevo con la frase entera.
+- **Respuestas tardías**: cada pausa tiene un id; `endAt(id)` no hace nada si el usuario volvió a hablar desde esa pausa, así que un «terminó» que llega tarde no corta la frase siguiente.
+- **Sin detector o si falla**: solo cuenta `SILENCE_MS`, como antes. `listen` avisa de cada fallo con `onTurnError` y `voice-app.ts` lo registra en el log una vez por error distinto. La consulta pendiente se cancela en cuanto la frase termina por otro lado.
+- `pauseMs` es una opción del `endpointer` (0 por defecto); `createListen` la pone a 300 ms solo si recibe `turn`.
+- **Umbral 0,95** (`PARLA_TURN_THRESHOLD`, `turnThreshold`): la referencia de Smart Turn usa 0,5, y con ella una muletilla con tono de pregunta («¿cómo se dice?») cortaba a mitad de idea. Con 0,8 aún cortaba tras preguntas a mitad de idea. En una conversación real, las frases terminadas dieron 0,97–0,99 y las pausas a mitad de idea llegaron hasta 0,94: 0,95 las separa, y el final normal sigue siendo inmediato. Cada respuesta que llega a tiempo de contar sale por `onTurnDecision` (confianza, si cortó y audio grabado), y `voice-app` la escribe en el log para ajustar el umbral con datos reales.
 
 ### Micrófono abierto durante la sesión (`listen.open` / `listen.close`)
 
@@ -225,7 +243,7 @@ Si dos procesos compiten a la vez por una reserva caducada y ambos creen haberla
 
 ## Recursos de los proveedores
 
-`voice-app.ts` pasa el STT y el TTS como `resources` a `createVoiceSession`, y `main.ts` entrega esa sesión a `createVoiceMcpServer`. La sesión de voz llama a `warmUp` al empezar (`start_voice`) y a `release` al descubrir que otra sesión tiene la voz o, tras `PARLA_KEEP_WARM_MINUTES` (5 por defecto), al terminar (`end_voice`): así retomar la conversación poco después no recarga el modelo. Un proveedor sin nada que mantener vivo simplemente no implementa esos métodos.
+`voice-app.ts` pasa el TTS como `resources` y el STT y el detector de turno como `inputResources` (solo se preparan si el usuario va a hablar) a `createVoiceSession`, y `main.ts` entrega esa sesión a `createVoiceMcpServer`. La sesión de voz llama a `warmUp` al empezar (`start_voice`) y a `release` al descubrir que otra sesión tiene la voz o, tras `PARLA_KEEP_WARM_MINUTES` (5 por defecto), al terminar (`end_voice`): así retomar la conversación poco después no recarga el modelo. Un proveedor sin nada que mantener vivo simplemente no implementa esos métodos.
 
 `warmUp` no bloquea `start_voice`: el recurso termina de prepararse mientras Claude saluda. Si falla, el error se ignora ahí y reaparece, con su mensaje, en la primera frase. Por eso `transcribe` y `synthesize` deben funcionar aunque nadie haya llamado a `warmUp`.
 
@@ -247,14 +265,30 @@ release ───► SIGTERM (SIGKILL a los 3 s)
 - **Sin huérfanos**: el adaptador mata `whisper-server` en el `exit` del servidor MCP (que `main.ts` provoca también con `SIGINT`, `SIGTERM`, `SIGHUP` y al cerrarse stdin). Para lo que eso no cubre (un `SIGKILL` al proceso MCP), cada `whisper-server` se anota en `~/.cache/parla-plugin/children/<pid>.json` con el PID de su dueño y una firma de su línea de comando (`whisper-server`, `--port N`). Al arrancar cualquier servidor MCP, y antes de lanzar otro modelo, se matan los registrados cuyo dueño ya no existe y cuya línea de comando coincide (así no se mata a un proceso que heredó el PID).
 - Si el usuario cancela con Esc y nunca se llama a `end_voice`, el servidor se detiene tras `PARLA_KEEP_WARM_MINUTES` sin ninguna operación de voz (como mínimo 1 minuto, lo que tarda en cerrarse el micrófono), o antes si otro chat toma la voz. La siguiente operación vuelve a preparar STT y TTS a la vez.
 
+### Smart Turn residente (`adapters/turn/smart-turn.ts`)
+
+[Smart Turn v3.2](https://github.com/pipecat-ai/smart-turn) de Pipecat (BSD-2): el codificador de Whisper Tiny con un clasificador encima, ~8 M de parámetros, 8,7 MB en int8. Escucha cómo suena el final de la frase (entonación, ritmo), no lo que dice, así que no espera a Whisper. El plugin se distribuye como un solo archivo JS sin `node_modules`, y onnxruntime para Node es nativo; por eso el modelo corre en Python, como Kokoro:
+
+```
+warmUp / primera pausa ─► ¿existe el modelo? (MODEL_MISSING si no)
+                          └─► .venv/bin/python scripts/smart-turn-server.py --port <libre> --model …
+                              └─ carga onnxruntime, hace una predicción de prueba y solo entonces abre el puerto
+completion ─► POST /predict  PCM16 de los últimos 8 s de la frase  → {"probability": 0..1}  (~15 ms en un M4)
+release ───► SIGTERM (SIGKILL a los 3 s)
+```
+
+- El preprocesado (8 s con ceros por delante, normalización y log-mel de Whisper) reproduce el de `inference.py` de smart-turn con numpy, sin `transformers`.
+- **Timeout de 2 s por consulta**: muy por debajo, el servidor está colgado; se relanza y mientras tanto decide el silencio.
+- **Si no arranca** (falta el modelo, Python u onnxruntime), no se reintenta en cada pausa: la escucha sigue solo con el silencio hasta el `release` de la conversación.
+
 ### Kokoro residente (`adapters/tts/kokoro.ts`)
 
 Kokoro es un modelo de Python (torch), así que el adaptador lanza `scripts/kokoro-server.py` con el mismo ciclo de vida que Whisper. Lo común vive en `adapters/shared/`:
 
 | Módulo | Qué comparte | Lo usan |
 |---|---|---|
-| `local-server.ts` | arranque en un puerto libre, sondeo de `/health`, parada, registro de huérfanos | whisper-cpp, kokoro, f5tts |
-| `resident-server.ts` | servidor que vive entre peticiones: arranque perezoso, relanzamiento si muere, timeout por petición | whisper-cpp, `local-tts.ts` |
+| `local-server.ts` | arranque en un puerto libre, sondeo de `/health`, parada, registro de huérfanos | whisper-cpp, kokoro, f5tts, smart-turn |
+| `resident-server.ts` | servidor que vive entre peticiones: arranque perezoso, relanzamiento si muere, timeout por petición | whisper-cpp, smart-turn, `local-tts.ts` |
 | `local-tts.ts` | cliente del protocolo `POST /synthesize` → WAV | kokoro, f5tts |
 | `scripts/local_tts_server.py` | el mismo protocolo del lado de Python | `kokoro-server.py`, `f5tts-server.py` |
 

@@ -74,10 +74,12 @@ describe('createDotEnv', () => {
 });
 
 describe('parseAppConfig', () => {
-  it('usa Whisper, ElevenLabs, español, 2 s de silencio y pregunta el micrófono por defecto', () => {
+  it('usa Whisper, ElevenLabs, Smart Turn, español, 2 s de silencio y pregunta el micrófono por defecto', () => {
     expect(parseAppConfig({})).toEqual({
       stt: 'whisper-cpp',
       tts: 'elevenlabs',
+      turn: 'smart-turn',
+      turnThreshold: 0.95,
       language: 'es',
       silenceMs: 2_000,
       micDevice: 'ask',
@@ -102,6 +104,20 @@ describe('parseAppConfig', () => {
       PARLA_CUE: 'none',
     });
     expect(config).toMatchObject({ tts: 'macos-say', silenceMs: 1_500, micDevice: ':1', cueSound: null });
+  });
+
+  it('PARLA_TURN elige el detector de turno; none lo desactiva', () => {
+    expect(parseAppConfig({ PARLA_TURN: 'none' }).turn).toBe('none');
+    expect(parseAppConfig({ PARLA_TURN: 'smart-turn' }).turn).toBe('smart-turn');
+  });
+
+  it('PARLA_TURN_THRESHOLD fija la seguridad que se exige al detector, entre 0 y 1', () => {
+    expect(parseAppConfig({ PARLA_TURN_THRESHOLD: '0.6' }).turnThreshold).toBe(0.6);
+    for (const value of ['0', '1', '80']) {
+      expect(() => parseAppConfig({ PARLA_TURN_THRESHOLD: value })).toThrow(
+        expect.objectContaining({ code: 'CONFIG_INVALID', message: expect.stringContaining('PARLA_TURN_THRESHOLD') }),
+      );
+    }
   });
 
   it('un PARLA_MIC_DEVICE vacío equivale a preguntar el micrófono', () => {

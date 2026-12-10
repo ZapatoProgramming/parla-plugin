@@ -46,6 +46,8 @@ export interface DataLayout {
   readonly venv: string;
   /** Audios de referencia de las voces que se clonan (F5-TTS, Qwen3-TTS). */
   readonly voicesDir: string;
+  /** Lo que cuenta el servidor mientras corre: el host MCP solo guarda el stderr del arranque. */
+  readonly logFile: string;
 }
 
 /**
@@ -57,7 +59,14 @@ export function resolveDataLayout(env: Env, packageRoot: string): DataLayout {
   // Un host que no sustituye ${CLAUDE_PLUGIN_DATA} lo pasa tal cual: mejor el layout del repo que una carpeta con ese nombre.
   if (dataDir && !dataDir.includes('${')) {
     const root = resolve(dataDir);
-    return { plugin: true, root, envFile: join(root, '.env'), venv: join(root, '.venv'), voicesDir: join(root, 'voices') };
+    return {
+      plugin: true,
+      root,
+      envFile: join(root, '.env'),
+      venv: join(root, '.venv'),
+      voicesDir: join(root, 'voices'),
+      logFile: join(root, 'vozalumbre.log'),
+    };
   }
   return {
     plugin: false,
@@ -65,6 +74,7 @@ export function resolveDataLayout(env: Env, packageRoot: string): DataLayout {
     envFile: join(packageRoot, '.env'),
     venv: join(packageRoot, '.venv'),
     voicesDir: join(packageRoot, 'src', 'voices_references'),
+    logFile: join(packageRoot, 'vozalumbre.log'),
   };
 }
 

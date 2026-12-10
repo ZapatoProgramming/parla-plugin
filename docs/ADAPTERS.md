@@ -181,5 +181,6 @@ import { runSttContract, runTtsContract } from 'vozalumbre/testing';
 | Micrófono (Linux, sox, WebRTC) | `AudioSource` que emita PCM16 mono 16 kHz |
 | Reproductor (Linux `paplay`, `ffplay`) | `AudioPlayer` que resuelva al terminar |
 | Sensibilidad del VAD | `createListen({ endpointer: { silenceMs, noiseMarginDb, … } })` |
+| Cuándo das por terminado el turno | Un `TurnDetector` en `createListen({ turn, turnThreshold })`: en cada pausa de `pauseMs` (300 ms) devuelve la probabilidad de que el usuario terminó y la frase termina si supera `turnThreshold` (0,95); `silenceMs` queda como red de seguridad |
 | Frases de salida o filtros | `createListen({ policy: createTranscriptPolicy({ exitPhrases, hallucinations }) })` |
 | Instrucciones de estilo | `createVoiceServer({ instructions })` |

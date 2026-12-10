@@ -32,6 +32,7 @@ Con el plugin de Claude Code, `/vozalumbre:setup` instala todo esto por ti: solo
 - Node.js ≥ 22
 - `brew install ffmpeg whisper-cpp`
 - Una API key de ElevenLabs (o usa `PARLA_TTS=macos-say`, `kokoro`, `f5tts` o `qwen3tts`, gratis)
+- Para el detector de turno (`smart-turn`, activo por defecto): un `.venv` de Python 3.12 con `onnxruntime numpy`. Sin él, tu frase termina tras `PARLA_SILENCE_MS` de silencio
 - Para `kokoro`: un `.venv` de Python 3.10–3.12 con `kokoro soundfile`, y `brew install espeak-ng`
 - Para `f5tts` (habla con la voz de un audio de referencia): un `.venv` de Python 3.12 con `f5-tts soundfile`
 - Para `qwen3tts` (también clona una voz, más natural; solo Mac con Apple Silicon): un `.venv` de Python 3.12 con `mlx-audio soundfile`
@@ -57,7 +58,7 @@ Después escribe `/vozalumbre:setup` (o pídele a Claude **"configura Vozalumbre
 
 Cuando termine, escribe `/vozalumbre:converse`. No hace falta reiniciar Claude Code: el servidor relee la configuración al empezar cada conversación por voz. La primera vez, macOS te pedirá permiso de micrófono para tu app de terminal.
 
-El plugin ya trae el servidor compilado, sin `npm install`. Tu configuración vive fuera de él, en `~/.claude/plugins/data/vozalumbre-vozalumbre/`: `.env`, el `.venv` de los TTS de Python y `voices/` para F5-TTS. Esa carpeta se conserva al actualizar Vozalumbre.
+El plugin ya trae el servidor compilado, sin `npm install`. Tu configuración vive fuera de él, en `~/.claude/plugins/data/vozalumbre-vozalumbre/`: `.env`, el `.venv` de Python (detector de turno y TTS locales) y `voices/` para F5-TTS. Esa carpeta se conserva al actualizar Vozalumbre.
 
 Si ya usabas Parla-Plugin en Claude Code, desinstálalo desde la terminal con `claude plugin uninstall parla-plugin@parla-plugin --keep-data` para conservar su configuración. Después de instalar Vozalumbre, copia tu `.env` y tu carpeta `voices/` desde `~/.claude/plugins/data/parla-plugin-parla-plugin/` al directorio de datos de Vozalumbre antes de ejecutar `/vozalumbre:setup`. El setup puede reutilizar los modelos de Whisper descargados en `~/.cache/parla-plugin`. En OpenCode, registra el servidor con el nombre `vozalumbre` para que los comandos y permisos usen el prefijo nuevo.
 
@@ -66,9 +67,10 @@ Si ya usabas Parla-Plugin en Claude Code, desinstálalo desde la terminal con `c
 ```sh
 npm install
 npm run build
-npm run download-model        # ggml-large-v3-turbo (1,6 GB) y Silero VAD en ~/.cache/parla-plugin
+npm run download-model        # ggml-large-v3-turbo (1,6 GB), Silero VAD y Smart Turn en ~/.cache/parla-plugin
 cp .env.example .env          # y pon tu ELEVENLABS_API_KEY
-python3.12 -m venv .venv      # solo para kokoro o f5tts; luego .venv/bin/pip install kokoro soundfile (o f5-tts soundfile)
+python3.12 -m venv .venv && .venv/bin/pip install onnxruntime numpy   # detector de turno
+# para kokoro o f5tts, además: .venv/bin/pip install kokoro soundfile (o f5-tts soundfile)
 ```
 
 Desde el código, `.env`, `.venv` y `src/voices_references/` van en la raíz del repo.
@@ -149,8 +151,10 @@ El `.env` está en `~/.claude/plugins/data/vozalumbre-vozalumbre/` con el plugin
 | `PARLA_PROJECT_DIR` | directorio del host o cwd | Proyecto que aparece en la reserva de voz; tiene prioridad sobre `CLAUDE_PROJECT_DIR`, que solo se lee con el perfil `claude-code` |
 | `PARLA_STT` | `whisper-cpp` | Proveedor de voz→texto |
 | `PARLA_TTS` | `elevenlabs` | Proveedor de texto→voz (`elevenlabs`, `macos-say`, `kokoro`, `f5tts`, `qwen3tts`) |
+| `PARLA_TURN` | `smart-turn` | Detector de turno: tras 300 ms de pausa decide por tu entonación si terminaste de hablar, sin esperar todo el silencio. `none`: solo cuenta el silencio |
+| `PARLA_TURN_THRESHOLD` | `0.95` | Seguridad (entre 0 y 1) que tiene que tener el detector para dar tu frase por terminada. Súbelo si te corta a mitad de idea; bájalo si casi siempre esperas el silencio completo |
 | `PARLA_LANGUAGE` | `es` | Idioma para el STT |
-| `PARLA_SILENCE_MS` | `2000` | Silencio que da por terminada tu frase |
+| `PARLA_SILENCE_MS` | `2000` | Silencio que da por terminada tu frase. Con `PARLA_TURN=smart-turn` es la red de seguridad: solo cuenta si el detector cree que aún no terminaste. Súbelo (p. ej. `3000`) si te paras a pensar a mitad de frase |
 | `PARLA_MIC_DEVICE` | `ask` | `ask`: si hay varios micrófonos, Claude pregunta cuál usar al empezar cada conversación (recomienda el último elegido, que se recuerda en `~/.cache/parla-plugin/microphone`) y vuelve a preguntar si el elegido se desconecta. Para fijarlo sin preguntar, un dispositivo avfoundation: `:default` sigue al de Ajustes del Sistema; un nombre (`:Micrófono de MacBook Air`) o un índice (`:1`) lo fijan. Lista: `ffmpeg -f avfoundation -list_devices true -i ""` |
 | `PARLA_CUE` | Tink.aiff | Sonido que indica que el micro ya escucha, o `none` |
 | `PARLA_KEEP_WARM_MINUTES` | `5` | Minutos que el modelo sigue cargado tras terminar la voz (`0` = descargarlo al momento). También se descarga tras ese tiempo sin usar la voz aunque no se haya terminado (mínimo 1 min). Si otro chat toma la voz, se descarga enseguida |
@@ -158,6 +162,8 @@ El `.env` está en `~/.claude/plugins/data/vozalumbre-vozalumbre/` con el plugin
 | `WHISPER_MODEL` | `~/.cache/parla-plugin/ggml-large-v3-turbo.bin` | Modelo ggml |
 | `WHISPER_VAD_MODEL` | `~/.cache/parla-plugin/ggml-silero-v6.2.0.bin` (si existe) | Modelo Silero VAD: descarta el audio sin voz antes de transcribirlo |
 | `WHISPER_PROMPT` | — | Vocabulario de ayuda (nombres de tu proyecto) |
+| `SMART_TURN_PYTHON` | `.venv/bin/python` de la configuración | Python con `onnxruntime` y `numpy` que ejecuta `scripts/smart-turn-server.py` |
+| `SMART_TURN_MODEL` | `~/.cache/parla-plugin/smart-turn-v3.2-cpu.onnx` | Modelo [Smart Turn](https://github.com/pipecat-ai/smart-turn) de Pipecat (BSD-2, 8,7 MB) |
 | `ELEVENLABS_API_KEY` | — | Obligatoria con `elevenlabs` |
 | `ELEVENLABS_VOICE_ID` | `JBFqnCBsd6RMkjVDRZzb` | Voz |
 | `ELEVENLABS_MODEL_ID` | `eleven_multilingual_v2` | Modelo |
@@ -191,6 +197,8 @@ El `.env` está en `~/.claude/plugins/data/vozalumbre-vozalumbre/` con el plugin
 - **`[MODEL_MISSING]`**: `/vozalumbre:setup`, o `npm run download-model` desde el código.
 - **Transcribe frases que no dijiste** ("Subtítulos por Amara.org", "La Iglesia de Jesucristo…"): Whisper recibió audio sin voz. Ejecuta `npm run download-model` para descargar el modelo de VAD y reinicia la conversación.
 - **Nunca detecta que terminaste**: hay mucho ruido de fondo; baja `PARLA_SILENCE_MS` o usa unos auriculares con micro.
+- **Tarda los 2 s en responder aunque terminaste**: el detector de turno no está activo. El log del servidor dice por qué (`detector de turno sin respuesta…`): casi siempre falta el modelo (`npm run download-model`) o `onnxruntime` en el `.venv`. `/vozalumbre:setup` instala los dos.
+- **Te corta a mitad de frase**: el detector tomó una pausa por el final; pasa sobre todo con muletillas con tono de pregunta («¿cómo se dice?»). Sube `PARLA_TURN_THRESHOLD` (p. ej. a `0.97`) o, si sigue pasando, pon `PARLA_TURN=none` y solo contará el silencio. Para elegir el valor con datos, el log del servidor anota la confianza del detector en cada pausa (`turno: pausa a los 3,2 s, confianza 87,3 % (umbral 95 %): sigue escuchando`) en `vozalumbre.log`, junto a tu `.env` (en el plugin, `~/.claude/plugins/data/vozalumbre-vozalumbre/`).
 - **`[CONFIG_INVALID] Falta ELEVENLABS_API_KEY`**: aún no configuraste la voz. Escribe `/vozalumbre:setup`, o rellena `.env` o usa `PARLA_TTS=macos-say`.
 - **`kokoro-server se cerró al arrancar`**: el mensaje trae el final del error de Python. Lo habitual es `No module named 'kokoro'` (instálalo en el `.venv` o apunta `KOKORO_PYTHON` al Python correcto) o una voz inexistente en `KOKORO_VOICE`.
 - **`kokoro-server no terminó de cargar el modelo`** la primera vez: la descarga (~313 MB) no cupo en los 2 minutos de arranque. Descárgalo antes con `<python del .venv> scripts/kokoro-server.py --download-only --voice <tu voz>` (en el plugin, `server/scripts/`).

@@ -115,4 +115,98 @@ describe('createEndpointer', () => {
     const result = feed(endpointer, concat(loudRoom.slice(0, 4_800), tone(1_000, 12_000), loudRoom));
     expect(result?.kind).toBe('speech');
   });
+
+  describe('pausas para el detector de turno', () => {
+    it('avisa de la pausa con lo dicho hasta ahí, sin dar la frase por terminada', () => {
+      const endpointer = createEndpointer({ pauseMs: 300 });
+      expect(feed(endpointer, concat(roomNoise(500), tone(1_000), roomNoise(350)))).toBeNull();
+
+      const pause = endpointer.takePause();
+      expect(pause).toBeDefined();
+      expect(msOf(pause!.pcm)).toBeGreaterThanOrEqual(1_000 + 300);
+      expect(msOf(pause!.pcm)).toBeLessThanOrEqual(300 + 1_000 + 350 + 60);
+    });
+
+    it('avisa una sola vez por pausa', () => {
+      const endpointer = createEndpointer({ pauseMs: 300 });
+      feed(endpointer, concat(roomNoise(500), tone(1_000), roomNoise(350)));
+      endpointer.takePause();
+
+      feed(endpointer, roomNoise(500));
+      expect(endpointer.takePause()).toBeUndefined();
+    });
+
+    it('no avisa de silencios más cortos que pauseMs', () => {
+      const endpointer = createEndpointer({ pauseMs: 300 });
+      feed(endpointer, concat(roomNoise(500), tone(1_000), roomNoise(200)));
+      expect(endpointer.takePause()).toBeUndefined();
+    });
+
+    it('no avisa si lo dicho no llega a minSpeechMs (un golpe no es una frase)', () => {
+      const endpointer = createEndpointer({ pauseMs: 300 });
+      feed(endpointer, concat(roomNoise(500), tone(300), roomNoise(400)));
+      expect(endpointer.takePause()).toBeUndefined();
+    });
+
+    it('no avisa de una pausa que ya acabó porque volvió a hablar', () => {
+      const endpointer = createEndpointer({ pauseMs: 300 });
+      feed(endpointer, concat(roomNoise(500), tone(1_000), roomNoise(350), tone(500)));
+      expect(endpointer.takePause()).toBeUndefined();
+    });
+
+    it('sin pauseMs no avisa de ninguna pausa', () => {
+      const endpointer = createEndpointer();
+      feed(endpointer, concat(roomNoise(500), tone(1_000), roomNoise(1_000)));
+      expect(endpointer.takePause()).toBeUndefined();
+    });
+
+    it('endAt termina la frase en esa pausa, con la cola acotada, y el resultado es definitivo', () => {
+      const endpointer = createEndpointer({ pauseMs: 300 });
+      feed(endpointer, concat(roomNoise(500), tone(1_000), roomNoise(350)));
+      const pause = endpointer.takePause()!;
+
+      const result = endpointer.endAt(pause.id);
+      expect(result?.kind).toBe('speech');
+      if (result?.kind !== 'speech') return;
+      expect(result.truncated).toBe(false);
+      expect(msOf(result.pcm)).toBeLessThanOrEqual(300 + 1_000 + 300 + 60);
+      expect(endpointer.push(tone(1_000))).toBe(result);
+    });
+
+    it('endAt sigue valiendo si la pausa continúa tras avisar', () => {
+      const endpointer = createEndpointer({ pauseMs: 300 });
+      feed(endpointer, concat(roomNoise(500), tone(1_000), roomNoise(350)));
+      const pause = endpointer.takePause()!;
+      feed(endpointer, roomNoise(400));
+
+      expect(endpointer.endAt(pause.id)?.kind).toBe('speech');
+    });
+
+    it('endAt no hace nada si volvió a hablar después de la pausa', () => {
+      const endpointer = createEndpointer({ pauseMs: 300 });
+      feed(endpointer, concat(roomNoise(500), tone(1_000), roomNoise(350)));
+      const stale = endpointer.takePause()!;
+      feed(endpointer, tone(500));
+
+      expect(endpointer.endAt(stale.id)).toBeNull();
+    });
+
+    it('endAt no acepta una pausa anterior aunque ahora haya otra', () => {
+      const endpointer = createEndpointer({ pauseMs: 300 });
+      feed(endpointer, concat(roomNoise(500), tone(1_000), roomNoise(350)));
+      const first = endpointer.takePause()!;
+      feed(endpointer, concat(tone(600), roomNoise(350)));
+      const second = endpointer.takePause()!;
+
+      expect(second.id).not.toBe(first.id);
+      expect(endpointer.endAt(first.id)).toBeNull();
+      expect(endpointer.endAt(second.id)?.kind).toBe('speech');
+    });
+
+    it('el silencio de seguridad termina la frase aunque nadie llame a endAt', () => {
+      const endpointer = createEndpointer({ pauseMs: 300, silenceMs: 2_000 });
+      const result = feed(endpointer, concat(roomNoise(500), tone(1_000), roomNoise(2_100)));
+      expect(result?.kind).toBe('speech');
+    });
+  });
 });

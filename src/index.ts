@@ -20,6 +20,7 @@ export type {
   SpeechToText,
   TextToSpeech,
   TranscribeOptions,
+  TurnDetector,
   TypedInput,
   VoiceResource,
 } from './core/ports.js';
@@ -28,6 +29,7 @@ export {
   DEFAULT_ENDPOINTER_OPTIONS,
   createEndpointer,
   frameLevelDb,
+  type EndpointPause,
   type EndpointResult,
   type Endpointer,
   type EndpointerOptions,
@@ -54,11 +56,14 @@ export {
 } from './core/cue-gate.js';
 export {
   DEFAULT_LISTEN_SECONDS,
+  DEFAULT_TURN_PAUSE_MS,
+  DEFAULT_TURN_THRESHOLD,
   createListen,
   type Listen,
   type ListenOptions,
   type ListenRequest,
   type ListenResult,
+  type TurnDecision,
 } from './core/listen.js';
 export { DEFAULT_SETTLE_MS, createSpeak, type Speak, type SpeakOptions, type SpeakRequest } from './core/speak.js';
 export {
@@ -193,6 +198,17 @@ export {
   type Qwen3ttsConfig,
   type Qwen3ttsDeps,
 } from './adapters/tts/qwen3tts.js';
+export {
+  DEFAULT_SMART_TURN_MODEL,
+  SMART_TURN_REQUEST_TIMEOUT_MS,
+  SMART_TURN_STARTUP_TIMEOUT_MS,
+  launchSmartTurnServer,
+  smartTurn,
+  smartTurnDetector,
+  type LaunchSmartTurnServer,
+  type SmartTurnConfig,
+  type SmartTurnDeps,
+} from './adapters/turn/smart-turn.js';
 export {
   DEFAULT_MIC_DEVICE,
   DEFAULT_MIC_STALL_MS,

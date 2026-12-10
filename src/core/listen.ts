@@ -3,17 +3,26 @@ import { createCueGate } from './cue-gate.js';
 import {
   DEFAULT_ENDPOINTER_OPTIONS,
   createEndpointer,
+  type EndpointPause,
   type EndpointResult,
   type EndpointerOptions,
 } from './endpointer.js';
 import { VoiceError, abortedError, asVoiceError, messageOf, throwIfAborted } from './errors.js';
-import type { AudioSource, CallOptions, Cue, SpeechToText } from './ports.js';
+import type { AudioSource, CallOptions, Cue, SpeechToText, TurnDetector } from './ports.js';
 import { createTranscriptPolicy, type TranscriptPolicy, type TranscriptVerdict } from './transcript-policy.js';
 import { encodeWav } from './wav.js';
 
 export const DEFAULT_LISTEN_SECONDS = 90;
 /** Si en este tiempo no hay ninguna escucha en curso, el micrófono se cierra y lo armado se descarta. */
 export const DEFAULT_IDLE_TIMEOUT_MS = 60_000;
+/** Con detector de turno, silencio tras el que se le pregunta si la frase terminó. */
+export const DEFAULT_TURN_PAUSE_MS = 300;
+/**
+ * Probabilidad por encima de la cual el detector da la frase por terminada. La referencia de Smart Turn usa 0,5; con
+ * ella, una muletilla con tono de pregunta («¿cómo se dice?») cortaba a mitad de idea. En conversación real, las
+ * frases terminadas dieron 0,97–0,99 y las pausas a mitad de idea llegaron hasta 0,94.
+ */
+export const DEFAULT_TURN_THRESHOLD = 0.95;
 
 export interface ListenOptions {
   readonly source: AudioSource;
@@ -24,10 +33,31 @@ export interface ListenOptions {
   readonly policy?: TranscriptPolicy;
   readonly idleTimeoutMs?: number;
   /**
+   * Decide en cada pausa si el usuario terminó. Sin él, o si falla, la frase termina tras `endpointer.silenceMs` de
+   * silencio. Con él, ese silencio es solo la red de seguridad.
+   */
+  readonly turn?: TurnDetector;
+  /** Recibe cada fallo del detector de turno (no los de consultas canceladas). La escucha sigue sin él. */
+  readonly onTurnError?: (error: unknown) => void;
+  /** Probabilidad que tiene que superar el detector para terminar la frase. Por defecto, DEFAULT_TURN_THRESHOLD. */
+  readonly turnThreshold?: number;
+  /** Recibe cada respuesta del detector que llega a tiempo de contar, para ajustar el umbral con datos reales. */
+  readonly onTurnDecision?: (decision: TurnDecision) => void;
+  /**
    * Descripción de la entrada de audio para el error de micrófono mudo: qué se está grabando y qué más hay.
    * El núcleo no sabe de dispositivos; la aporta quien lo compone. Si falla, el error sale sin ella.
    */
   readonly describeInput?: () => Promise<string>;
+}
+
+/** Lo que respondió el detector de turno en una pausa y lo que se hizo con ello. */
+export interface TurnDecision {
+  /** Probabilidad de que el usuario hubiera terminado, entre 0 y 1. */
+  readonly probability: number;
+  /** Si la frase terminó en esa pausa: no basta superar el umbral si el usuario volvió a hablar mientras se decidía. */
+  readonly ended: boolean;
+  /** Audio grabado hasta la pausa, en milisegundos. */
+  readonly audioMs: number;
 }
 
 export interface ListenRequest extends CallOptions {
@@ -128,7 +158,15 @@ export function createListen(options: ListenOptions): Listen {
       const heldMs = (recording.heldSamples() / sampleRate) * 1000;
       const outcome = await captureUtterance({
         recording,
-        endpointer: { ...options.endpointer, maxMs: heldMs + maxSeconds * 1000 },
+        endpointer: {
+          ...(options.turn && { pauseMs: DEFAULT_TURN_PAUSE_MS }),
+          ...options.endpointer,
+          maxMs: heldMs + maxSeconds * 1000,
+        },
+        turn: options.turn,
+        onTurnError: options.onTurnError,
+        onTurnDecision: options.onTurnDecision,
+        turnThreshold: options.turnThreshold ?? DEFAULT_TURN_THRESHOLD,
         signal,
       });
       if (outcome.kind === 'no_speech') return { status: 'no_speech' };
@@ -324,31 +362,102 @@ function startRecording({ mic, cue, sampleRate, calibrationMs }: RecordingOption
 interface CaptureRequest {
   readonly recording: Recording;
   readonly endpointer: Partial<EndpointerOptions>;
+  readonly turn?: TurnDetector;
+  readonly onTurnError?: (error: unknown) => void;
+  readonly onTurnDecision?: (decision: TurnDecision) => void;
+  readonly turnThreshold: number;
   readonly signal?: AbortSignal;
 }
 
-async function captureUtterance({ recording, endpointer: endpointerOptions, signal }: CaptureRequest): Promise<EndpointResult> {
+/** Lo que llega primero mientras se escucha: más audio o la respuesta del detector sobre una pausa. */
+type CaptureStep = { readonly audio: IteratorResult<Int16Array> } | TurnVerdict;
+
+interface TurnVerdict {
+  readonly pause: number;
+  readonly complete: boolean;
+  /** Sin ella, el detector no respondió. */
+  readonly probability?: number;
+}
+
+async function captureUtterance({
+  recording,
+  endpointer: endpointerOptions,
+  turn,
+  onTurnError,
+  onTurnDecision,
+  turnThreshold,
+  signal,
+}: CaptureRequest): Promise<EndpointResult> {
   const endpointer = createEndpointer(endpointerOptions);
   // La grabación, y la señal si aún suena, se detienen tanto al cancelar como al terminar la frase.
   const stop = () => recording.stop();
   signal?.addEventListener('abort', stop, { once: true });
+  // Una consulta al detector que sigue en marcha cuando la frase ya terminó no sirve: se cancela.
+  const consultations = new AbortController();
+
+  const audio = recording.chunks();
+  const read = () => audio.next().then((next): CaptureStep => ({ audio: next }));
+  // Siempre hay una lectura pendiente: así el audio sigue llegando mientras el detector decide.
+  let reading = read();
+  let verdict: Promise<TurnVerdict> | undefined;
+  // Audio grabado hasta la pausa que se está consultando: solo hay una consulta pendiente a la vez.
+  let verdictAudioMs = 0;
+  const sampleRate = endpointerOptions.sampleRate ?? PCM_SAMPLE_RATE;
 
   try {
-    for await (const audio of recording.chunks()) {
-      const result = endpointer.push(audio);
+    for (;;) {
+      const step = await (verdict ? Promise.race([reading, verdict]) : reading);
+      if ('pause' in step) {
+        verdict = undefined;
+        // `endAt` lo descarta si volvió a hablar desde esa pausa.
+        const result = step.complete ? endpointer.endAt(step.pause) : null;
+        if (step.probability !== undefined) {
+          onTurnDecision?.({ probability: step.probability, ended: result !== null, audioMs: verdictAudioMs });
+        }
+        if (result) return result;
+        continue;
+      }
+      if (step.audio.done) break;
+      reading = read();
+      const result = endpointer.push(step.audio.value);
       if (result) return result;
+      const pause = turn && endpointer.takePause();
+      if (pause) {
+        verdict = consultTurn(turn, pause, turnThreshold, consultations.signal, onTurnError);
+        verdictAudioMs = (pause.pcm.length / sampleRate) * 1000;
+      }
     }
   } catch (error) {
     if (signal?.aborted) throw abortedError(error);
     if (error instanceof VoiceError) throw error;
     throw new VoiceError('MIC_UNAVAILABLE', `Micrófono: ${messageOf(error)}`, { cause: error });
   } finally {
+    consultations.abort();
     signal?.removeEventListener('abort', stop);
     recording.stop();
+    // La lectura pendiente termina al detener la grabación; su resultado, o su error, ya no importa.
+    reading.catch(() => {});
   }
 
   throwIfAborted(signal);
   throw new VoiceError('MIC_UNAVAILABLE', 'El micrófono dejó de enviar audio.');
+}
+
+/** Nunca falla: sin respuesta del detector, decide el silencio de seguridad. */
+async function consultTurn(
+  turn: TurnDetector,
+  pause: EndpointPause,
+  threshold: number,
+  signal: AbortSignal,
+  onError?: (error: unknown) => void,
+): Promise<TurnVerdict> {
+  try {
+    const probability = await turn.completion(pause.pcm, { signal });
+    return { pause: pause.id, complete: probability > threshold, probability };
+  } catch (error) {
+    if (!signal.aborted) onError?.(error);
+    return { pause: pause.id, complete: false };
+  }
 }
 
 const samplesFor = (ms: number, sampleRate: number) => Math.round((sampleRate * ms) / 1000);

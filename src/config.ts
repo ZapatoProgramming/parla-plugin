@@ -5,6 +5,7 @@ import { MACOS_TINK } from './adapters/audio/afplay-player.js';
 import { readEnv, type Env } from './adapters/registry.js';
 import { DATA_LAYOUT } from './adapters/shared/paths.js';
 import { VoiceError } from './core/errors.js';
+import { DEFAULT_TURN_THRESHOLD } from './core/listen.js';
 import { ASK_MIC_DEVICE } from './core/microphone.js';
 
 export interface DotEnv {
@@ -46,7 +47,12 @@ export function createDotEnv(path: string = DATA_LAYOUT.envFile, env: Record<str
 export interface AppConfig {
   readonly stt: string;
   readonly tts: string;
+  /** Detector de turno (`smart-turn`), o `none` para que solo cuente el silencio. */
+  readonly turn: string;
+  /** Probabilidad que tiene que superar el detector de turno para dar la frase por terminada. */
+  readonly turnThreshold: number;
   readonly language: string;
+  /** Silencio que da por terminada la frase. Con detector de turno, solo si el detector cree que no terminó. */
   readonly silenceMs: number;
   /** `ask` (por defecto): el usuario elige el micrófono al empezar. Si no, la entrada avfoundation fija. */
   readonly micDevice: string;
@@ -59,6 +65,12 @@ export interface AppConfig {
 const appConfigSchema = z.object({
   stt: z.string().default('whisper-cpp'),
   tts: z.string().default('elevenlabs'),
+  turn: z.string().default('smart-turn'),
+  turnThreshold: z.coerce
+    .number()
+    .gt(0, 'PARLA_TURN_THRESHOLD debe estar entre 0 y 1 (p. ej. 0.95)')
+    .lt(1, 'PARLA_TURN_THRESHOLD debe estar entre 0 y 1 (p. ej. 0.95)')
+    .default(DEFAULT_TURN_THRESHOLD),
   language: z.string().default('es'),
   silenceMs: z.coerce
     .number()
@@ -79,6 +91,8 @@ export function parseAppConfig(env: Env): AppConfig {
   const parsed = appConfigSchema.safeParse({
     stt: readEnv(env, 'PARLA_STT'),
     tts: readEnv(env, 'PARLA_TTS'),
+    turn: readEnv(env, 'PARLA_TURN'),
+    turnThreshold: readEnv(env, 'PARLA_TURN_THRESHOLD'),
     language: readEnv(env, 'PARLA_LANGUAGE'),
     silenceMs: readEnv(env, 'PARLA_SILENCE_MS'),
     micDevice: readEnv(env, 'PARLA_MIC_DEVICE'),

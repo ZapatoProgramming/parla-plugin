@@ -1,11 +1,13 @@
 #!/bin/sh
-# Descarga a ~/.cache/parla-plugin un modelo ggml de Whisper y el modelo Silero VAD (reanuda descargas parciales).
+# Descarga a ~/.cache/parla-plugin un modelo ggml de Whisper, el modelo Silero VAD y el detector de turno Smart Turn
+# (reanuda descargas parciales).
 # Uso: sh scripts/download-model.sh [nombre]   (por defecto: large-v3-turbo)
 set -eu
 
 MODEL="${1:-large-v3-turbo}"
 DIR="${HOME}/.cache/parla-plugin"
 VAD_FILE="ggml-silero-v6.2.0.bin"
+TURN_FILE="smart-turn-v3.2-cpu.onnx"
 
 # Uso: download <archivo> <url>
 download() {
@@ -23,4 +25,6 @@ mkdir -p "$DIR"
 download "ggml-${MODEL}.bin" "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-${MODEL}.bin?download=true"
 # Sin VAD, Whisper inventa frases cuando el audio no tiene voz.
 download "$VAD_FILE" "https://huggingface.co/ggml-org/whisper-vad/resolve/main/${VAD_FILE}?download=true"
+# Smart Turn (8,7 MB): decide por la entonación si terminaste de hablar, sin esperar todo el silencio.
+download "$TURN_FILE" "https://huggingface.co/pipecat-ai/smart-turn-v3/resolve/main/${TURN_FILE}?download=true"
 [ "$MODEL" = "large-v3-turbo" ] || echo "Recuerda: WHISPER_MODEL=$DIR/ggml-${MODEL}.bin en tu .env"

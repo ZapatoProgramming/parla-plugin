@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import { VoiceError } from '../core/errors.js';
-import type { SpeechToText, TextToSpeech } from '../core/ports.js';
+import type { SpeechToText, TextToSpeech, TurnDetector } from '../core/ports.js';
 
 export type Env = Readonly<Record<string, string | undefined>>;
 
 export interface PortsByKind {
   stt: SpeechToText;
   tts: TextToSpeech;
+  turn: TurnDetector;
 }
 
 export type ProviderKind = keyof PortsByKind;
@@ -84,7 +85,10 @@ export function unavailablePort<K extends ProviderKind>(kind: K, id: string, err
   const fail = async (): Promise<never> => {
     throw error;
   };
-  const port: SpeechToText | TextToSpeech =
-    kind === 'stt' ? { id, transcribe: fail } : { id, synthesize: fail };
-  return port as PortsByKind[K];
+  const ports: PortsByKind = {
+    stt: { id, transcribe: fail },
+    tts: { id, synthesize: fail },
+    turn: { id, completion: fail },
+  };
+  return ports[kind];
 }

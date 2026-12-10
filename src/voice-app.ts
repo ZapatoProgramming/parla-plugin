@@ -15,7 +15,7 @@ import { DATA_LAYOUT, setupHint } from './adapters/shared/paths.js';
 import { createDotEnv, parseAppConfig, type DotEnv } from './config.js';
 import { createAsk } from './core/ask.js';
 import { VoiceError, messageOf } from './core/errors.js';
-import { DEFAULT_IDLE_TIMEOUT_MS, createListen } from './core/listen.js';
+import { DEFAULT_IDLE_TIMEOUT_MS, createListen, type TurnDecision } from './core/listen.js';
 import { ASK_MIC_DEVICE, createMicrophoneSelection } from './core/microphone.js';
 import { createReloadableSession } from './core/reloadable-session.js';
 import { createSpeak } from './core/speak.js';
@@ -87,6 +87,7 @@ export function createVoiceApp(options: VoiceAppOptions): VoiceApp {
     const config = withSetupHint(() => parseAppConfig(env));
     const stt = resolve('stt', config.stt);
     const tts = resolve('tts', config.tts);
+    const turn = config.turn === 'none' ? undefined : resolve('turn', config.turn);
     const askForMic = config.micDevice === ASK_MIC_DEVICE;
     microphone.configure({ ask: askForMic });
     /** El elegido en esta conversación o, si no hay, el del .env (con `ask`, el del sistema hasta que se elija). */
@@ -102,12 +103,17 @@ export function createVoiceApp(options: VoiceAppOptions): VoiceApp {
       cue: config.cueSound ? afplayCue(config.cueSound) : undefined,
       language: config.language,
       endpointer: { silenceMs: config.silenceMs },
+      turn,
+      turnThreshold: config.turnThreshold,
+      // Sin detector la escucha sigue, con el silencio como único criterio: se avisa una vez por cada error distinto.
+      onTurnError: logOnce((error) => `detector de turno sin respuesta, la frase termina por silencio: ${messageOf(error)}`),
+      onTurnDecision: (decision) => log(describeTurnDecision(decision, config.turnThreshold)),
       // Se consulta solo al fallar: listar dispositivos lanza otro ffmpeg.
       describeInput: () => describeMicInput(micDevice()),
     });
     const player = afplayPlayer();
     const speak = createSpeak({ tts, player });
-    log(`voz: STT ${config.stt}, TTS ${config.tts}`);
+    log(`voz: STT ${config.stt}, TTS ${config.tts}, ${turn ? `turno ${config.turn}` : 'turno por silencio'}`);
     return createVoiceSession({
       lock,
       listen,
@@ -118,8 +124,8 @@ export function createVoiceApp(options: VoiceAppOptions): VoiceApp {
       // Lo costoso de los proveedores (el modelo de Whisper) vive mientras esta sesión tiene la voz
       // y un margen después por si se retoma; otra sesión que tome la voz lo libera al momento.
       resources: [tts],
-      // Whisper solo hace falta para escuchar: si el usuario escribe, no se carga.
-      inputResources: [stt],
+      // Whisper y el detector de turno solo hacen falta para escuchar: si el usuario escribe, no se cargan.
+      inputResources: turn ? [stt, turn] : [stt],
       releaseDelayMs: config.keepWarmMs,
       // Si la conversación se abandona sin `end` (Esc), el modelo se descarga igualmente. Nunca antes de que caduque
       // el micrófono: con PARLA_KEEP_WARM_MINUTES=0 se recargaría entre una frase y la siguiente.
@@ -128,6 +134,17 @@ export function createVoiceApp(options: VoiceAppOptions): VoiceApp {
     });
   };
 
+  /** Registra un mensaje solo si es distinto del anterior: un detector caído fallaría igual en cada pausa. */
+  function logOnce(describe: (error: unknown) => string): (error: unknown) => void {
+    let last: string | undefined;
+    return (error) => {
+      const message = describe(error);
+      if (message === last) return;
+      last = message;
+      log(message);
+    };
+  }
+
   const session = createReloadableSession({
     build: buildSession,
     changed: () => dotEnv.refresh(),
@@ -135,6 +152,16 @@ export function createVoiceApp(options: VoiceAppOptions): VoiceApp {
   });
 
   return { session, releaseSync: () => lock.releaseSync() };
+}
+
+const oneDecimal = new Intl.NumberFormat('es', { maximumFractionDigits: 1 });
+const percent = (fraction: number) => `${oneDecimal.format(fraction * 100)} %`;
+
+/** Una línea del log por cada pausa que juzgó el detector de turno: los datos para elegir PARLA_TURN_THRESHOLD. */
+export function describeTurnDecision(decision: TurnDecision, threshold: number): string {
+  const seconds = oneDecimal.format(decision.audioMs / 1000);
+  const outcome = decision.ended ? 'fin de la frase' : 'sigue escuchando';
+  return `turno: pausa a los ${seconds} s, confianza ${percent(decision.probability)} (umbral ${percent(threshold)}): ${outcome}`;
 }
 
 /** Un error de configuración dice cómo arreglarlo. En el plugin, eso es /vozalumbre:setup. */
