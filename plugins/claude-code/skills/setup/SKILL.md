@@ -49,10 +49,19 @@ Decide qué hay que instalar, así que pregúntalo primero:
 | `elevenlabs` | La más natural. De pago, con cuota gratuita | Una `ELEVENLABS_API_KEY` de su cuenta de elevenlabs.io |
 | `kokoro` | Local y gratis, buena calidad en español | Python 3.12, `espeak-ng` y ~1,4 GB (torch y el modelo) |
 | `f5tts` | Local, clona una voz a partir de un audio | Python 3.12, un audio de referencia y ~2,5 GB |
-| `qwen3tts` | Local, clona una voz y suena más natural que F5. Solo Apple Silicon (`uname -m` = `arm64`) | Python 3.12, un audio de referencia y ~2,5 GB |
+| `qwen3tts` | Local, clona una voz y suena más natural que F5. Solo Apple Silicon (`uname -m` = `arm64`) | Python 3.12, un audio de referencia y 2–3 GB según el modelo |
 | `macos-say` | La voz del sistema | Nada |
 
 Recomienda `elevenlabs` si ya tiene clave, y si no, `kokoro`.
+
+Si elige `qwen3tts`, pregunta en la misma tanda qué modelo quiere:
+
+| Modelo | `QWEN3TTS_MODEL` | Qué ofrece |
+|---|---|---|
+| Grande (1.7B), recomendado | vacío: usa `mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit` | El de por defecto. Habla ~1,4 veces más rápido que el tiempo real, con picos de ~6,5 GB de memoria. Descarga ~3 GB |
+| Pequeño (0.6B) | `mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit` | Tarda un ~25 % menos por frase, con picos de ~5,5 GB. Descarga ~2 GB. Clonando la misma voz en español, al oído sonó igual que el grande |
+
+Las cifras son de un M4 con 16 GB. Puede cambiarlo después solo con `QWEN3TTS_MODEL`, sin reinstalar nada más.
 
 ## 2. Instalar lo que falta
 
@@ -102,7 +111,7 @@ Si el usuario no lo quiere, escribe `PARLA_TURN=none` en `.env` en el paso 3.
   python3.12 -m venv "$DATA/.venv" && "$DATA/.venv/bin/pip" install f5-tts soundfile
   "$DATA/.venv/bin/python" "${CLAUDE_PLUGIN_ROOT}/server/scripts/f5tts-server.py" --download-only
   ```
-- **qwen3tts**: la referencia, igual que con f5tts (los mismos archivos de `$DATA/voices/`, o `QWEN3TTS_REF_AUDIO` y `QWEN3TTS_REF_TEXT`), con el mismo permiso si la voz no es del usuario. Vozalumbre no trae ninguna: cada quien usa la suya. El venv con `mlx-audio soundfile`; si `.venv` ya tiene kokoro o f5-tts, crea otro (`$DATA/.venv-qwen3`) y apunta `QWEN3TTS_PYTHON` a su `bin/python`. Después descarga el modelo (~2 GB):
+- **qwen3tts**: la referencia, igual que con f5tts (los mismos archivos de `$DATA/voices/`, o `QWEN3TTS_REF_AUDIO` y `QWEN3TTS_REF_TEXT`), con el mismo permiso si la voz no es del usuario. Vozalumbre no trae ninguna: cada quien usa la suya. El venv con `mlx-audio soundfile`; si `.venv` ya tiene kokoro o f5-tts, crea otro (`$DATA/.venv-qwen3`) y apunta `QWEN3TTS_PYTHON` a su `bin/python`. Después descarga el modelo elegido en el paso 1 (~3 GB el grande, ~2 GB el pequeño). Para el pequeño, añade `--model mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit` a la segunda línea:
   ```sh
   python3.12 -m venv "$DATA/.venv" && "$DATA/.venv/bin/pip" install mlx-audio soundfile
   "$DATA/.venv/bin/python" "${CLAUDE_PLUGIN_ROOT}/server/scripts/qwen3tts-server.py" --download-only
@@ -116,7 +125,7 @@ Si no existe, cópialo de la plantilla. Si existe, cambia solo las líneas neces
 mkdir -p "$DATA" && [ -f "$DATA/.env" ] || cp "${CLAUDE_PLUGIN_ROOT}/server/env.example" "$DATA/.env"
 ```
 
-Como mínimo, `PARLA_TTS` y lo que pida ese proveedor. Si el venv está en otro sitio, apunta `KOKORO_PYTHON`, `F5TTS_PYTHON` o `QWEN3TTS_PYTHON` a su `bin/python`.
+Como mínimo, `PARLA_TTS` y lo que pida ese proveedor. Con el Qwen pequeño, `QWEN3TTS_MODEL=mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit`. Si el venv está en otro sitio, apunta `KOKORO_PYTHON`, `F5TTS_PYTHON` o `QWEN3TTS_PYTHON` a su `bin/python`.
 
 ## 4. Aplicar y probar
 

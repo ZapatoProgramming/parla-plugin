@@ -185,7 +185,7 @@ El `.env` está en `~/.claude/plugins/data/vozalumbre-vozalumbre/` con el plugin
 | `QWEN3TTS_PYTHON` | `.venv/bin/python` de la configuración | Python con `mlx-audio` que ejecuta `scripts/qwen3tts-server.py` |
 | `QWEN3TTS_REF_AUDIO` | el mismo que `F5TTS_REF_AUDIO` | Audio de la voz a clonar (5–12 s, una sola voz, sin ruido): la tuya o una que tengas permiso para usar |
 | `QWEN3TTS_REF_TEXT` | el mismo que `F5TTS_REF_TEXT` | Archivo con la transcripción exacta de ese audio |
-| `QWEN3TTS_MODEL` | `mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit` | Modelo Base de mlx-community (solo los Base clonan). `…-bf16` suena casi igual y no llega a tiempo real |
+| `QWEN3TTS_MODEL` | `mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit` | Modelo Base de mlx-community (solo los Base clonan). `…-bf16` suena casi igual y no llega a tiempo real; `mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit` tarda un ~25 % menos por frase y usa ~1 GB menos de memoria |
 | `QWEN3TTS_LANGUAGE` | `spanish` | Idioma (`spanish`, `english`…) o `auto` |
 | `QWEN3TTS_TEMPERATURE` | `0.9` | Más baja, más estable entre frases; más alta, más expresiva |
 
